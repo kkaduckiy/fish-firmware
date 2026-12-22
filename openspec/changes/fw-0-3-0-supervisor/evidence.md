@@ -15,3 +15,6 @@ Fixed-size isolated virtual duration fixture and host tests. No target command i
 
 
 Stage 08b: host virtual HAL assertions and lifecycle regression; target build pending. ExecutionIntegrated indicates object wiring only; CoreIntegrated remains false.
+
+## Stage 08c
+Host C++11 diagnostic policy test covers invalid lifecycle, concurrent start, deadline, repeat, stop, lifecycle loss, sticky clock fault and wrap. Target compilation and hardware verification pending. No claim of production core integration.

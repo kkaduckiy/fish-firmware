@@ -28,3 +28,6 @@ Single-use fixed-size virtual state machine, explicit hard limit, wrap-safe tick
 
 
 Stage 08b: XDRV owns and ticks a virtual execution object; read-only HAL projects virtual output. No start ingress; target remains IDLE. No physical output or authorization claim.
+
+## Stage 08c — diagnostic execution policy
+Fixed three-second virtual fixture, five-second hard limit, no caller-supplied duration. Explicit test commands are diagnostic only and never grant physical permission. Reject concurrent start and sticky execution fault; stop on lifecycle fault. Terminal completed/interrupted fixtures may be replaced. No production authorization, wire ingress, deduplication or persistence. Existing telemetry-only ACL remains required; diagnostic commands use normal Tasmota command dispatch, not a separate authenticated ingress. One-second tick means completion observation can be delayed. No physical timing guarantee.

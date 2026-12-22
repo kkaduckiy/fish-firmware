@@ -25,3 +25,5 @@ Stage 07 recovery criterion FAILED and deferred by user (FISH-FW-DEF-002); 6.2 r
 
 
 Stage 08b: adapter wiring implemented; task 3.2 remains open pending execution policy and target verification.
+
+Stage 08c: diagnostic execution policy and host fixture implemented; target build and test commands pending. Tasks 2.2, 3.2, 4.2 and 6.2 remain open. FISH-FW-DEF-002 deferred, not resolved.
