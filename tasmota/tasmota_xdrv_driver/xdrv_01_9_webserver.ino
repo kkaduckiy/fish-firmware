@@ -3108,6 +3108,11 @@ void HandleBackupConfiguration(void) {
 
 void HandleResetConfiguration(void) {
   if (!HttpCheckPriviledgedAccess(!WifiIsInManagerMode())) { return; }
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  Web.upload_file_type = UPL_NONE;
+  Webserver->send(403, "text/plain", "Fish diagnostic lifecycle locked");
+  return;
+#endif
 
   AddLog(LOG_LEVEL_DEBUG, PSTR(D_LOG_HTTP D_RESET_CONFIGURATION));
 
@@ -3129,6 +3134,11 @@ void HandleResetConfiguration(void) {
 
 void HandleRestoreConfiguration(void) {
   if (!HttpCheckPriviledgedAccess()) { return; }
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  Web.upload_file_type = UPL_NONE;
+  Webserver->send(403, "text/plain", "Fish diagnostic lifecycle locked");
+  return;
+#endif
 
   AddLog(LOG_LEVEL_DEBUG, PSTR(D_LOG_HTTP D_RESTORE_CONFIGURATION));
 
@@ -3509,6 +3519,11 @@ uint32_t BUploadWriteBuffer(uint8_t *buf, size_t size) {
 
 void HandleUpgradeFirmware(void) {
   if (!HttpCheckPriviledgedAccess()) { return; }
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  Web.upload_file_type = UPL_NONE;
+  Webserver->send(403, "text/plain", "Fish diagnostic lifecycle locked");
+  return;
+#endif
 
   AddLog(LOG_LEVEL_DEBUG, PSTR(D_LOG_HTTP D_FIRMWARE_UPGRADE));
 
@@ -3539,6 +3554,11 @@ void HandleUpgradeFirmware(void) {
 
 void HandleUpgradeFirmwareStart(void) {
   if (!HttpCheckPriviledgedAccess()) { return; }
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  Web.upload_file_type = UPL_NONE;
+  Webserver->send(403, "text/plain", "Fish diagnostic lifecycle locked");
+  return;
+#endif
 
   char command[TOPSZ + 10];  // OtaUrl
 
@@ -3568,6 +3588,13 @@ void HandleUpgradeFirmwareStart(void) {
 
 void HandleUploadDone(void) {
   if (!HttpCheckPriviledgedAccess()) { return; }
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (UPL_UFSFILE != Web.upload_file_type) {
+    Web.upload_file_type = UPL_NONE;
+    Webserver->send(403, "text/plain", "Fish diagnostic lifecycle locked");
+    return;
+  }
+#endif
 
   uint32_t upload_file_type = Web.upload_file_type;
   Web.upload_file_type = UPL_NONE;
@@ -3655,6 +3682,9 @@ void HandleUploadLoop(void) {
   HTTPUpload& upload = Webserver->upload();
   // Always clean up an aborted upload as its referer no longer matches once Wi-Fi is lost
   if ((UPLOAD_FILE_ABORTED != upload.status) && !HttpCheckPriviledgedAccess(false)) { return; }
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (UPL_UFSFILE != Web.upload_file_type) { return; }
+#endif
   if (UPL_NONE == Web.upload_file_type) { return; }  // Invalid or no file type so bail out
 
   if (UPLOAD_FILE_START == upload.status) {

@@ -27,3 +27,5 @@ Stage 03b: Stage 03a target logs confirm boot latch, explicit reset, virtual int
 Stage 04a: configuration mutation guards for Module, Template, indexed/JSON GPIO and WebUI module/template saves. Stage 03b target regression cancellation and independent buttons confirmed; isolated short operation interruption pending. Task 4.2 remains open: restore/reset/OTA, direct GPIO and remaining paths require audit and target evidence.
 
 Stage 04b: Stage 04a target evidence confirms console and WebUI guards and POWER2 OFF/ON. Runtime guards reject unsafe PowerOnState, PulseTime1, VRelay and SetOption0/73 mutations; common pulse timer inhibits channel 1. Target evidence pending; task 4.2 remains open.
+
+Stage 04c: Stage 04b console checks passed. HX711 recovered with diagnostic logging; root cause deferred to FW-0.5.0. Reset, restore and firmware upload guards added; host regression passed. Target verification and remaining lifecycle paths pending; task 4.2 remains open.

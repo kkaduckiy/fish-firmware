@@ -23,3 +23,5 @@
 
 ## FISH-FW-DEF-003 — GPIO2 Boot & Reset Transient (P0 OPEN)
 User observed brief LED flash on USB reconnection and Restart 1. POWER1 OFF after boot does not prove absence of electrical pulses. Polarity, duration and cause unmeasured. Stage 05 instrumented qualification and independent interlock required. No motor connection.
+
+- FISH-FW-DEF-003: HX711 initialization failure after Stage 04b; recovered with diagnostic build, boots 46-49 successful, calibration retained. Root cause unknown; OPEN / DEFERRED to FW-0.5.0.

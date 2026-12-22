@@ -1338,6 +1338,12 @@ void CmndSleep(void)
 }
 
 void CmndUpgrade(void) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  {
+    ResponseCmndChar("Fish diagnostic lifecycle locked");
+    return;
+  }
+#endif
   // Check if the payload is numerically 1, and had no trailing chars.
   //   e.g. "1foo" or "1.2.3" could fool us.
   // Check if the version we have been asked to upgrade to is higher than our current version.
@@ -1366,6 +1372,12 @@ void CmndUpgrade(void) {
 
 void CmndOtaUrl(void)
 {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.data_len > 0) {
+    ResponseCmndChar("Fish diagnostic lifecycle locked");
+    return;
+  }
+#endif
   if (XdrvMailbox.data_len > 0) {
     SettingsUpdateText(SET_OTAURL, (SC_DEFAULT == Shortcut()) ? PSTR(OTA_URL) : XdrvMailbox.data);
   }
@@ -2826,6 +2838,12 @@ void CmndTeleperiod(void)
 
 void CmndReset(void)
 {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  {
+    ResponseCmndChar("Fish diagnostic lifecycle locked");
+    return;
+  }
+#endif
   switch (XdrvMailbox.payload) {
   case 1:
     TasmotaGlobal.restart_flag = 211;
