@@ -1,0 +1,14 @@
+schema: spec-driven
+context: |
+  Fish firmware for Tasmota 16.1.0, ESP8266 TTGO T12 v1.4.
+  Native C++, PlatformIO, no Scripter or Rules. Fish Enterprise 0.14.0 baseline.
+  Physical actuation prohibited until safety qualification. Never commit secrets.
+  Firmware versions independent of upstream and server versions.
+rules:
+  proposal:
+    - Identify release, scope, dependencies and blockers.
+  design:
+    - Describe memory budget, failure modes, rollback and hardware constraints.
+  tasks:
+    - Include acceptance evidence and distinguish host tests from hardware tests.
+    - Never mark an unverified task complete.
