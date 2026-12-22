@@ -628,6 +628,9 @@ void DebugLed(uint32_t mode) {
 
 void SetPulseTimer(uint32_t index, uint32_t time)
 {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (index == 0) { time = 0; }
+#endif
   TasmotaGlobal.pulse_timer[index] = (time > 111) ? millis() + (1000 * (time - 100)) : (time > 0) ? millis() + (100 * time) : 0L;
 }
 

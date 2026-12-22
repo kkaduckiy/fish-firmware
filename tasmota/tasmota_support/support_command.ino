@@ -1438,6 +1438,13 @@ void CmndRestart(void)
 
 void CmndPowerOnState(void)
 {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.data_len > 0 && XdrvMailbox.payload != 0) {
+    ResponseCmndChar("Fish diagnostic runtime locked");
+    return;
+  }
+#endif
+
 #ifdef ESP8266
   if (TasmotaGlobal.module_type != MOTOR)
 #endif  // ESP8266
@@ -1463,6 +1470,13 @@ void CmndPowerOnState(void)
 
 void CmndPulsetime(void)
 {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.index == 1 && XdrvMailbox.data_len > 0 && XdrvMailbox.payload != 0) {
+    ResponseCmndChar("Fish diagnostic runtime locked");
+    return;
+  }
+#endif
+
   if ((XdrvMailbox.index > 0) && (XdrvMailbox.index <= MAX_PULSETIMERS)) {
 /*
     uint32_t items = 1;
@@ -1679,6 +1693,13 @@ uint32_t GetOption(uint32_t index) {
 }
 
 void CmndSetoptionBase(bool indexed) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.data_len > 0 && ((XdrvMailbox.index == 0 && XdrvMailbox.payload != 0) || (XdrvMailbox.index == 73 && XdrvMailbox.payload != 1))) {
+    ResponseCmndChar("Fish diagnostic runtime locked");
+    return;
+  }
+#endif
+
   // Allow a command to access a single SetOption by it's command name
   // indexed = 0 : No index will be returned attached to the command
   //               {"ClockDirection":"OFF"}
@@ -1870,6 +1891,13 @@ void VRelayLog(void) {
 }  
 
 void CmndVRelay(void) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.data_len > 0) {
+    ResponseCmndChar("Fish diagnostic runtime locked");
+    return;
+  }
+#endif
+
   if ((XdrvMailbox.payload >= 0) && (XdrvMailbox.payload <= MAX_RELAYS_SET)) {
     if (Settings->virtual_relays != XdrvMailbox.payload) {
       Settings->virtual_relays = XdrvMailbox.payload;
