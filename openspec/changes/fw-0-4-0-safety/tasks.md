@@ -4,7 +4,7 @@
 - [x] 1.1 Уточнить контракт и критерии приёмки
 - [ ] 1.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 2. Реализовать fail-closed gate и запрет resume после reset
-- [ ] 2.1 Уточнить контракт и критерии приёмки
+- [x] 2.1 Уточнить контракт и критерии приёмки
 - [ ] 2.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 3. Реализовать немедленный debounced STOP и latched fault
 - [ ] 3.1 Уточнить контракт и критерии приёмки
@@ -17,3 +17,5 @@
 - [ ] 5.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 
 Stage 01: initial source audit and fail-closed contract recorded in stage01-audit.md. Task 1.2 remains open pending complete path audit and evidence.
+
+Stage 02: permanent diagnostic POWER1 inhibit implemented at command and common power boundaries; host mask tests passed. Task 2.2 remains open pending target build and measured reset/output checks. STOP latch and complete bypass audit remain separate stages.

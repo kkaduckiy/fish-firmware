@@ -21,6 +21,10 @@
   #include "HttpClientLight.h"
 #endif
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+#include "tasmota_xdrv_driver/fish_safety_gate.h"
+#endif
+
 const char kSleepMode[] PROGMEM = "Dynamic|Normal";
 const char kPrefixes[] PROGMEM = D_CMND "|" D_STAT "|" D_TELE;
 
@@ -251,6 +255,10 @@ void SetLatchingRelay(power_t lpower, uint32_t state) {
 }
 
 void SetDevicePower(power_t rpower, uint32_t source) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  rpower = FishSafetyGate::mask(rpower);
+  TasmotaGlobal.power = FishSafetyGate::mask(TasmotaGlobal.power);
+#endif
   if (TasmotaGlobal.power_on_delay) {
     TasmotaGlobal.power_on_delay_state = rpower;
     return;
@@ -264,6 +272,10 @@ void SetDevicePower(power_t rpower, uint32_t source) {
     rpower = TasmotaGlobal.power;
   }
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  rpower = FishSafetyGate::mask(rpower);
+  TasmotaGlobal.power = FishSafetyGate::mask(TasmotaGlobal.power);
+#endif
   if (Settings->flag.interlock) {          // Allow only one or no relay set - CMND_INTERLOCK - Enable/disable interlock
     for (uint32_t i = 0; i < MAX_INTERLOCKS; i++) {
       power_t mask = 1;
@@ -494,6 +506,11 @@ void SetPowerOnState(void)
     }
   }
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  TasmotaGlobal.power = FishSafetyGate::mask(TasmotaGlobal.power);
+  SetPulseTimer(0, 0);
+  SetDevicePower(TasmotaGlobal.power, SRC_RESTART);
+#endif
   TasmotaGlobal.blink_powersave = TasmotaGlobal.power;
 #ifdef USE_RULES
   RulesEvery50ms();
@@ -737,6 +754,16 @@ void ExecuteCommandPower(uint32_t device, uint32_t state, uint32_t source)
     device = 1;
   }
   TasmotaGlobal.active_device = device;
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (!FishSafetyGate::permits(device)) {
+    TasmotaGlobal.blink_mask = FishSafetyGate::mask(TasmotaGlobal.blink_mask);
+    TasmotaGlobal.power = FishSafetyGate::mask(TasmotaGlobal.power);
+    SetPulseTimer(0, 0);
+    SetDevicePower(TasmotaGlobal.power, source);
+    if (publish_power) MqttPublishPowerState(device);
+    return;
+  }
+#endif
 
   if (!force_power_off && bitRead(Settings->power_lock, device -1)) {
     AddLog(LOG_LEVEL_INFO, PSTR("CMD: Power%d is LOCKED"), device);
