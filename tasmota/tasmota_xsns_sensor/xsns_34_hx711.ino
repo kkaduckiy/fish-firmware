@@ -376,6 +376,11 @@ long HxWeight(void) {
 }
 
 void HxInit(void) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  AddLog(LOG_LEVEL_INFO, PSTR("HX7: Init SCK used=%u pin=%d DAT used=%u pin=%d heap=%u"),
+    (unsigned)PinUsed(GPIO_HX711_SCK), (int)Pin(GPIO_HX711_SCK),
+    (unsigned)PinUsed(GPIO_HX711_DAT), (int)Pin(GPIO_HX711_DAT), (unsigned)ESP.getFreeHeap());
+#endif
   uint32_t hx711_config = (PinUsed(GPIO_HX711_DAT) && PinUsed(GPIO_HX711_SCK)) ? 1 : 0;
 
 #if defined(USE_I2C) && defined(USE_HX711_M5SCALES)
@@ -392,7 +397,12 @@ void HxInit(void) {
 
   if (hx711_config > 0) {
     Hx = (Hx_t*)calloc(sizeof(Hx_t), 1);             // Need calloc to reset registers to 0/false
-    if (nullptr == Hx) { return; }
+    if (nullptr == Hx) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+      AddLog(LOG_LEVEL_INFO, PSTR("HX7: Init allocation failed"));
+#endif
+      return;
+    }
 
 //    Hx->calibrate_step = HX_CAL_END;               // HX_CAL_END = 0
 
@@ -421,11 +431,22 @@ void HxInit(void) {
       Hx->scale = Settings->weight_calibration;
       HxTareInit();
       HxRead();
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+      AddLog(LOG_LEVEL_INFO, PSTR("HX7: Init ready"));
+#endif
     } else {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+      AddLog(LOG_LEVEL_INFO, PSTR("HX7: Init ready timeout config=%u"), (unsigned)hx711_config);
+#endif
       free(Hx);
       Hx = nullptr;
     }
   }
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  else {
+    AddLog(LOG_LEVEL_INFO, PSTR("HX7: Init no configured interface"));
+  }
+#endif
 }
 
 void HxEvery100mSecond(void) {
