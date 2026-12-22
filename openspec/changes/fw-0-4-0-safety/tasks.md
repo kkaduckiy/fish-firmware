@@ -21,3 +21,5 @@ Stage 01: initial source audit and fail-closed contract recorded in stage01-audi
 Stage 02: permanent diagnostic POWER1 inhibit implemented at command and common power boundaries; host mask tests passed. Task 2.2 remains open pending target build and measured reset/output checks. STOP latch and complete bypass audit remain separate stages.
 
 Stage 03a: diagnostic command STOP latch, boot-latched, explicit reset without resume, cancellation of virtual regression. Physical gate remains permanent. Hardware button assignment, debounce, independent STOP and target evidence pending; task 3.2 remains open.
+
+Stage 03b: Stage 03a target logs confirm boot latch, explicit reset, virtual interruption and regression cancellation (467 ms elapsed, not stop latency), OpenSpec 13/13. Local GPIO13 active-low STOP polling and release debounce added; target verification and independent interlock pending. Task 3.2 remains open.

@@ -1,0 +1,3 @@
+# Stage 03b — local STOP input
+
+TTGO T12 Button3 GPIO13, active low, standard Tasmota pull-up. Missing mapping fails closed. Poll at FUNC_EVERY_50_MSECOND and before start/reset commands; assert on first low sample, require 100 ms sampled high before explicit reset. Release never clears latch. No physical output authorization. Poll interval is nominal, not a guaranteed latency under TLS or other blocking work. Short pulses between samples may be missed. HardwareStopIntegrated remains false because no independent interlock exists. Confirm actual button mapping and polarity on target. GPIO2 boot transient P0 and all hardware blockers remain open.
