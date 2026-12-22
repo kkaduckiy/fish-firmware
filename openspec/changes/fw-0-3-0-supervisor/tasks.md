@@ -20,3 +20,5 @@
 - [ ] 6.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 
 Stage 06 acceptance for 6.2: verify target build, blocked state after reset, sampled offline/online transitions after broker restart, stable heap against baseline, POWER1 remains OFF with motor disconnected. Task 3.2 remains open: execution core not integrated. Task 4.2 remains open until target lifecycle verification. Task 2.2 remains open until clean profile reproducibility verified. Task 5.2 refers to the five original diagnostic commands verified on target; expanded fields require regression under 4.2/6.2.
+
+Stage 07 recovery criterion FAILED and deferred by user (FISH-FW-DEF-002); 6.2 remains open. Stage 08a virtual duration primitive host tests do not close 3.2. No hardware blockers removed.

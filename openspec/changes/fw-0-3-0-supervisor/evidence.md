@@ -6,3 +6,9 @@ XDRV97 registered; five commands returned expected JSON. Ticks 37 -> 98 over 61 
 
 ## Stage 06 lifecycle subset
 C++11 fixed-size lifecycle state, host test 16 B; combined state expected 28 B on target. Boot blocked, monotonic wrap handling, sticky clock fault, sampled MQTT transitions, no physical or logical ON path. Host reference tests 16/16 and process tests 2/2 rerun successfully. CoreIntegrated remains false because execution engine, durable receipts, authorization and journal are not integrated. LifecycleIntegrated true identifies this subset. Target build, reset/reconnect and final acceptance pending. All hardware blockers unchanged.
+
+## Stage 06–07 target evidence
+Stage 06: build 2026-12-22 11:31:45, state 28 B, ProgramSize 730 KiB, sampled heap minimum 15488 B; reset blocked, ticks 16 -> 88, elapsed 15624 -> 87696 ms. TLS, HX711, filesystem regression checks passed. Stage 07: offline detection passed; recovery without reset FAILED (Exception 29). Deferred by user; see FISH-FW-DEF-002. Physical safety remains unqualified.
+
+## Stage 08a
+Fixed-size isolated virtual duration fixture and host tests. No target command ingress or GPIO integration. This is not the full reference Supervisor and does not implement authority, receipts, journal or persistence. Task 3.2 remains open.

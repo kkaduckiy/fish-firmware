@@ -17,3 +17,6 @@
 | NET-01 | OPEN | Firewall persistence, ACL negative tests, DNS cleanup | 0.8.0 |
 
 Никакой реальный мотор до закрытия safety blockers и аппаратного допуска. PASS prototype не означает production.
+
+## FISH-FW-DEF-002 — MQTT recovery crash (P1, OPEN / DEFERRED)
+2026-12-22: ASA network interruption caused Online true -> false, transitions 1 -> 2; recovery accompanied by Exception 29, EPC 4000df64, EXCVADDR 00000000, uptime reset. Sampled minimum heap 10896 B. Root cause unknown. User approved deferral; development may continue, production blocked. Investigate in FW-0.8.0 and requalify in FW-0.12.0. Preserve matching ELF and Status 12 locally. No claim of successful recovery.
