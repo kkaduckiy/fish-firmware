@@ -10,11 +10,13 @@
 - [x] 3.1 Уточнить контракт и критерии приёмки
 - [ ] 3.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 4. Интегрировать lifecycle XDRV, неблокирующий tick и диагностический режим
-- [ ] 4.1 Уточнить контракт и критерии приёмки
+- [x] 4.1 Уточнить контракт и критерии приёмки
 - [ ] 4.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 5. Реализовать FishVersion, FishStatus, FishInfo, FishDiagnostics, FishMemory
-- [ ] 5.1 Уточнить контракт и критерии приёмки
-- [ ] 5.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
+- [x] 5.1 Уточнить контракт и критерии приёмки
+- [x] 5.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 6. Проверить reset, MQTT reconnect, heap и отсутствие физической активации
-- [ ] 6.1 Уточнить контракт и критерии приёмки
+- [x] 6.1 Уточнить контракт и критерии приёмки
 - [ ] 6.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
+
+Stage 06 acceptance for 6.2: verify target build, blocked state after reset, sampled offline/online transitions after broker restart, stable heap against baseline, POWER1 remains OFF with motor disconnected. Task 3.2 remains open: execution core not integrated. Task 4.2 remains open until target lifecycle verification. Task 2.2 remains open until clean profile reproducibility verified. Task 5.2 refers to the five original diagnostic commands verified on target; expanded fields require regression under 4.2/6.2.

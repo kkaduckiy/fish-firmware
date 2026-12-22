@@ -19,3 +19,6 @@ ESP8266 Heap 15–16 KiB при TLS; избегать блокирующих о�
 
 ## Open Questions
 Аппаратные и контрактные вопросы из blockers.md; конкретные пороги согласовать до реализации.
+
+## Embedded lifecycle increment
+Keep host reference unchanged. A fixed-size diagnostic lifecycle subset observes millis() and MQTT connection once per second; it does not implement wire, operations or storage. Boot is BLOCKED, clock discontinuity of at least half the uint32 range is sticky CLOCK_FAULT until reboot. Normal wrap is supported; elapsed counter saturates. Network transitions are sampled, not a durable event journal. LogicalOn=false and Latched=true describe only Fish state, not actual GPIO. CoreIntegrated=false until execution integration is proven. No new commands or actuator interfaces. Target state budget 24 B for lifecycle object, excluding existing diagnostics and code.
