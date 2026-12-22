@@ -1,0 +1,23 @@
+{
+  "durationAck": {
+    "physicalActuation": false,
+    "accepted": true,
+    "committed": true,
+    "acceptedMaxOnMs": 500,
+    "commandId": "duration-1",
+    "correlationId": "corr-duration-1",
+    "bootId": "fixture-boot-1",
+    "channel": 2,
+    "relayMode": "FOR_DURATION",
+    "currentLogicalOn": true
+  },
+  "autoOff": {
+    "kind": "LOGICAL_OFF",
+    "reasonCode": "TIMER_ELAPSED",
+    "operationId": "op-duration-1",
+    "channel": 2,
+    "actualLogicalMs": 500,
+    "physicalState": "UNKNOWN",
+    "feedbackQuality": "NO_FEEDBACK"
+  }
+}

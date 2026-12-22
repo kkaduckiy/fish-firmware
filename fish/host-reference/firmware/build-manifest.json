@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "fishVersion": "0.4.0",
+  "buildKind": "HOST_FIXTURE_ONLY",
+  "physicalActuation": false,
+  "upstream": {
+    "name": "Tasmota",
+    "version": "16.1.0",
+    "sourceArchive": "Tasmota-master.zip",
+    "zipComment": "bd5bd4dc1756d535a6bf105423d64cb9da8e1e8e",
+    "sha256": "cc4aa07afff6013442b515762d3d8dc5e6ceffaa90fcc547938202a44497e53f",
+    "licenseFile": "Tasmota-master/LICENSE.txt",
+    "sourceModified": false,
+    "redistributed": false
+  },
+  "host": {
+    "compiler": "g++ 14.2.0 (Debian 14.2.0-19), observed; compiler C++17 or compatible on owner",
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-O2"
+    ],
+    "platform": "Linux amd64",
+    "test": "bash scripts/test-stage03.sh",
+    "dependencies": "C++17 standard library and POSIX filesystem, Python 3 for process tests",
+    "hostOnly": true
+  },
+  "targets": [
+    {
+      "candidate": "Sonoff 4CH PRO / ESP8266/ESP8285",
+      "upstreamEnvironment": "tasmota",
+      "status": "BLOCKED",
+      "exactRevision": null,
+      "flash": null,
+      "pinout": null,
+      "recovery": null,
+      "toolchainLock": null
+    },
+    {
+      "candidate": "ESP32 duration",
+      "upstreamEnvironment": "tasmota32",
+      "status": "BLOCKED",
+      "exactRevision": null,
+      "flash": null,
+      "pinout": null,
+      "recovery": null,
+      "toolchainLock": null
+    },
+    {
+      "candidate": "Weight loss-in-weight",
+      "upstreamEnvironment": null,
+      "status": "BLOCKED",
+      "exactRevision": null,
+      "flash": null,
+      "pinout": null,
+      "recovery": null,
+      "toolchainLock": null
+    }
+  ],
+  "physicalBinaryGenerated": false,
+  "qualification": "docs/safety/qualification-plan.md",
+  "upstreamEvidence": "docs/firmware/upstream-review.md"
+}

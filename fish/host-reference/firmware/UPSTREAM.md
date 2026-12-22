@@ -1,0 +1,5 @@
+# Firmware upstream (не vendor-копия)
+Закреплён Tasmota 16.1.0, архив Tasmota-master.zip, ZIP comment bd5bd4dc1756d535a6bf105423d64cb9da8e1e8e, SHA-256 cc4aa07afff6013442b515762d3d8dc5e6ceffaa90fcc547938202a44497e53f. Исходник хранится отдельно (передан пользователем); не включён в архив этапа 00. Для build понадобится точный исходник, target и lock/manifest. См. docs/firmware/upstream-review.md. Fish firmware не реализована, не собрана, не прошивается.
+
+## Stage 03 (0.4.0)
+SHA-256 и ZIP comment повторно проверены на предоставленном архиве. `build-manifest.json` фиксирует host build и заблокированные кандидаты PlatformIO. Новый код расположен отдельно в supervisor/ и host/; он не изменяет и не линкует Tasmota. Firmware image, exact target lock, GPIO, recovery и аппаратные адаптеры отсутствуют. Для будущей Tasmota-сборки обеспечить исходный архив той же ревизии, GPLv3 LICENSE.txt, соответствующие исходники модификаций, инструкции сборки и проверку лицензий зависимостей. Не поставлять бинарник до согласованного полного комплекта и допуска.

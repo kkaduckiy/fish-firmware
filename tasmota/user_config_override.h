@@ -173,4 +173,12 @@
 #define OMIT_LETS_ENCRYPT_CERT
 #define OMIT_AWS_CERT
 
+// Fish FW 0.3.0
+#undef USER_TEMPLATE
+
+#define USER_TEMPLATE \
+    "{\"NAME\":\"TTGO T12\",\"GPIO\":[5730,2176,256,2208,608,640,0,0,32,34,33,0,0,0],\"FLAG\":0,\"BASE\":18}"
+
+#define USE_FISH_SUPERVISOR
+
 #endif  // _USER_CONFIG_OVERRIDE_H_
