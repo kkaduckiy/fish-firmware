@@ -34,3 +34,6 @@ Fixed three-second virtual fixture, five-second hard limit, no caller-supplied d
 
 ## Stage 09 diagnostic regression
 Nonblocking 100-cycle runner shares the virtual policy, rejects manual start while active, permits cancellation via either stop command. Three-second virtual fixture, at least one-second inter-cycle interval, observed completion window 3000–5000 ms. One-second tick sampling is not a physical deadline guarantee. Heap minimum sampled at ticks; no persistence or automatic resume after reset. Runner state 24 bytes on host. No GPIO access or new MQTT authorization.
+
+## Stage 10 audit
+Virtual hard limit validates input only; tick is cooperative and cannot enforce an independent cutoff. Standard DecodeCommand is not a local-only authorization boundary. Retain telemetry-only ACL. Safety release must audit all native POWER paths, boot restore and independent interlock before any physical actuator connection. Proposed 50 ms tick is a design target, not a proven latency bound.

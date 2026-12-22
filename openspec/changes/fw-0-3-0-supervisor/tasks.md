@@ -11,7 +11,7 @@
 - [ ] 3.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 4. Интегрировать lifecycle XDRV, неблокирующий tick и диагностический режим
 - [x] 4.1 Уточнить контракт и критерии приёмки
-- [ ] 4.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
+- [x] 4.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 5. Реализовать FishVersion, FishStatus, FishInfo, FishDiagnostics, FishMemory
 - [x] 5.1 Уточнить контракт и критерии приёмки
 - [x] 5.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
@@ -29,3 +29,5 @@ Stage 08b: adapter wiring implemented; task 3.2 remains open pending execution p
 Stage 08c: diagnostic execution policy and host fixture implemented; target build and test commands pending. Tasks 2.2, 3.2, 4.2 and 6.2 remain open. FISH-FW-DEF-002 deferred, not resolved.
 
 Stage 08 target functional verification passed; Stage 09 host regression passed. Target runner, reset, timing, stability and strict CLI validation pending. Existing unchecked tasks remain open; full reference core not integrated and MQTT recovery defect deferred.
+
+Stage 10: diagnostic development baseline accepted with limitations. Task 4.2 closed for the diagnostic lifecycle subset after target verification; 2.2, 3.2 and 6.2 remain open. Do not archive this change or represent it as production complete.
