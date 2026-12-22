@@ -31,3 +31,6 @@ Stage 08b: XDRV owns and ticks a virtual execution object; read-only HAL project
 
 ## Stage 08c — diagnostic execution policy
 Fixed three-second virtual fixture, five-second hard limit, no caller-supplied duration. Explicit test commands are diagnostic only and never grant physical permission. Reject concurrent start and sticky execution fault; stop on lifecycle fault. Terminal completed/interrupted fixtures may be replaced. No production authorization, wire ingress, deduplication or persistence. Existing telemetry-only ACL remains required; diagnostic commands use normal Tasmota command dispatch, not a separate authenticated ingress. One-second tick means completion observation can be delayed. No physical timing guarantee.
+
+## Stage 09 diagnostic regression
+Nonblocking 100-cycle runner shares the virtual policy, rejects manual start while active, permits cancellation via either stop command. Three-second virtual fixture, at least one-second inter-cycle interval, observed completion window 3000–5000 ms. One-second tick sampling is not a physical deadline guarantee. Heap minimum sampled at ticks; no persistence or automatic resume after reset. Runner state 24 bytes on host. No GPIO access or new MQTT authorization.

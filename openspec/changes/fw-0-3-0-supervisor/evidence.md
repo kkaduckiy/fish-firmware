@@ -18,3 +18,7 @@ Stage 08b: host virtual HAL assertions and lifecycle regression; target build pe
 
 ## Stage 08c
 Host C++11 diagnostic policy test covers invalid lifecycle, concurrent start, deadline, repeat, stop, lifecycle loss, sticky clock fault and wrap. Target compilation and hardware verification pending. No claim of production core integration.
+
+## Stage 08 target evidence / Stage 09 host regression
+2026-12-22 build 19:40:53: IDLE, RUNNING, COMPLETED, repeated start accepted, concurrent start rejected, INTERRUPTED verified on TTGO. POWER1 OFF at sampled times; POWER2 ON accepted. StateBytes 40, final heap 15968, TLS 1101 ms, HX711 0.350 kg, UfsSize 2024. Exact duration and continuous GPIO isolation not measured. OpenSpec CLI result not supplied.
+Stage 09 host: reference 16 unit and 2 process scenarios passed; embedded lifecycle, virtual execution, policy and 100-cycle runner passed. Target runner, reset and long-duration tests pending. No hardware blockers removed.
