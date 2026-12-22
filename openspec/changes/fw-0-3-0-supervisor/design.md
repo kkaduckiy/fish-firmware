@@ -25,3 +25,6 @@ Keep host reference unchanged. A fixed-size diagnostic lifecycle subset observes
 
 ## Stage 08a — virtual duration primitive
 Single-use fixed-size virtual state machine, explicit hard limit, wrap-safe tick, stop and sticky terminal states. No production authorization or physical output. Host-only exercise until adapter and policy integration are designed. No new MQTT or console commands. Recovery crash deferred to FW-0.8.0, production gate remains.
+
+
+Stage 08b: XDRV owns and ticks a virtual execution object; read-only HAL projects virtual output. No start ingress; target remains IDLE. No physical output or authorization claim.

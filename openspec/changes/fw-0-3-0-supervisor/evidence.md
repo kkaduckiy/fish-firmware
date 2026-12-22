@@ -12,3 +12,6 @@ Stage 06: build 2026-12-22 11:31:45, state 28 B, ProgramSize 730 KiB, sampled he
 
 ## Stage 08a
 Fixed-size isolated virtual duration fixture and host tests. No target command ingress or GPIO integration. This is not the full reference Supervisor and does not implement authority, receipts, journal or persistence. Task 3.2 remains open.
+
+
+Stage 08b: host virtual HAL assertions and lifecycle regression; target build pending. ExecutionIntegrated indicates object wiring only; CoreIntegrated remains false.
