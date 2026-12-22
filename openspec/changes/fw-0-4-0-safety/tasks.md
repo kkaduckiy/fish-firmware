@@ -10,7 +10,7 @@
 - [x] 3.1 Уточнить контракт и критерии приёмки
 - [ ] 3.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 4. Исключить обход через WebUI, MQTT, buttons и timers
-- [ ] 4.1 Уточнить контракт и критерии приёмки
+- [x] 4.1 Уточнить контракт и критерии приёмки
 - [ ] 4.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
 ## 5. Проверить cold/warm/watchdog/brownout на LED и измерить GPIO; независимый hardware interlock
 - [ ] 5.1 Уточнить контракт и критерии приёмки
@@ -23,3 +23,5 @@ Stage 02: permanent diagnostic POWER1 inhibit implemented at command and common 
 Stage 03a: diagnostic command STOP latch, boot-latched, explicit reset without resume, cancellation of virtual regression. Physical gate remains permanent. Hardware button assignment, debounce, independent STOP and target evidence pending; task 3.2 remains open.
 
 Stage 03b: Stage 03a target logs confirm boot latch, explicit reset, virtual interruption and regression cancellation (467 ms elapsed, not stop latency), OpenSpec 13/13. Local GPIO13 active-low STOP polling and release debounce added; target verification and independent interlock pending. Task 3.2 remains open.
+
+Stage 04a: configuration mutation guards for Module, Template, indexed/JSON GPIO and WebUI module/template saves. Stage 03b target regression cancellation and independent buttons confirmed; isolated short operation interruption pending. Task 4.2 remains open: restore/reset/OTA, direct GPIO and remaining paths require audit and target evidence.

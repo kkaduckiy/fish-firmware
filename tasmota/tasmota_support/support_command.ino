@@ -1965,6 +1965,13 @@ void CmndSpeedUnit(void)
 
 void CmndModule(void)
 {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.data_len > 0) {
+    ResponseCmndChar("Fish diagnostic profile locked");
+    return;
+  }
+#endif
+
   if ((XdrvMailbox.payload >= 0) && (XdrvMailbox.payload <= MAXMODULE)) {
     bool present = false;
     if (0 == XdrvMailbox.payload) {
@@ -2037,6 +2044,13 @@ bool GpioSensorType(uint32_t gpio, uint32_t sensor_type) {
 }
 
 void CmndGpio(void) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.data_len > 0 && (XdrvMailbox.usridx || strchr(XdrvMailbox.data, '{') != nullptr)) {
+    ResponseCmndChar("Fish diagnostic profile locked");
+    return;
+  }
+#endif
+
   // Gpio         - Show all GPIOs available in module like {"GPIO0":{"None":0},"GPIO1":{"None":0},"GPIO2":{"Relay1":224},...
   // Gpio 1       - Show all GPIOs available in module like {"GPIO":[[0,0,"None","M"],[1,0,"None","M"],[2,224,"Relay1","M"],...
   // Gpio 2       - Show all GPIOs available in module like {"GPIO":[[0,0],[1,0],[2,224],...
@@ -2250,6 +2264,13 @@ void CmndGpios(void) {
 
 void CmndTemplate(void)
 {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (XdrvMailbox.data_len > 0) {
+    ResponseCmndChar("Fish diagnostic profile locked");
+    return;
+  }
+#endif
+
   // {"NAME":"Shelly 2.5","GPIO":[320,0,32,0,224,193,0,0,640,192,608,225,3456,4736],"FLAG":0,"BASE":18}
 
   bool error = false;

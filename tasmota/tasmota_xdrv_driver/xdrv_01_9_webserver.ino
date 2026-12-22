@@ -2280,6 +2280,11 @@ void HandleTemplateConfiguration(void) {
   if (!HttpCheckPriviledgedAccess()) { return; }
 
   if (Webserver->hasArg(F("save"))) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    Webserver->send(403, "text/plain", "Fish diagnostic profile locked");
+    return;
+#endif
+
     TemplateSaveSettings();
     WebRestart(1);
     return;
@@ -2463,6 +2468,11 @@ void HandleModuleConfiguration(void) {
   if (!HttpCheckPriviledgedAccess()) { return; }
 
   if (Webserver->hasArg(F("save"))) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    Webserver->send(403, "text/plain", "Fish diagnostic profile locked");
+    return;
+#endif
+
     ModuleSaveSettings();
     WebRestart(1);
     return;
