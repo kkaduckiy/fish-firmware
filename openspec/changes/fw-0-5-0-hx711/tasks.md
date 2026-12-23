@@ -12,3 +12,7 @@
 ## 4. Проверить диапазон, повторяемость и ошибки калибровки
 - [ ] 4.1 Уточнить контракт и критерии приёмки
 - [ ] 4.2 Реализовать, добавить тесты, сохранить evidence и проверить regression
+
+## Stage 01 — architecture audit
+- [x] A.1 Inspect XSNS34 and record findings in stage01-audit.md
+- [ ] A.2 Confirm implementation contract and hardware thresholds
