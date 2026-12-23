@@ -168,22 +168,35 @@ bool HxIsReady(uint16_t timeout) {
   return (digitalRead(Hx->pin_dout) == LOW);
 }
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+#include "tasmota_xsns_sensor/fish_hx_sample.h"
+bool HxTryRead(long &raw) {
+#else
 long HxRead(void) {
+#endif
 
 #if defined(USE_I2C) && defined(USE_HX711_M5SCALES)
   if (Hx->pin_dout == Hx->pin_sck) { 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    if (!HxIsReady(0)) { return false; }
+    raw = HxM5ReadRaw();
+    return true;
+#else
     return HxM5ReadRaw();
+#endif
   }
 #endif  // USE_I2C && USE_HX711_M5SCALES
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
-  if (!HxIsReady(0)) { return (-2147483647L - 1L); }
+  if (!HxIsReady(0)) { return false; }
 #else
   if (!HxIsReady(HX_TIMEOUT)) { return -1; }
 #endif
 
   uint8_t data[3] = { 0 };
+#if !defined(ESP8266) || !defined(USE_FISH_SUPERVISOR)
   uint8_t filler = 0x00;
+#endif
 
   // pulse the clock pin 24 times to read the data
   data[2] = TasShiftIn(Hx->pin_dout, Hx->pin_sck, MSBFIRST);
@@ -202,6 +215,10 @@ long HxRead(void) {
 #endif
   }
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  raw = FishHxDecode24(data[2], data[1], data[0]);
+  return true;
+#else
   // Replicate the most significant bit to pad out a 32-bit signed integer
   if (data[2] & 0x80) { filler = 0xFF; }
 
@@ -212,6 +229,7 @@ long HxRead(void) {
                         | static_cast<unsigned long>(data[0]) );
 
   return static_cast<long>(value);
+#endif
 }
 
 /*********************************************************************************************/
@@ -489,9 +507,9 @@ void HxEvery100mSecond(void) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
   if (Hx->sample_count > HX_SAMPLES) { return; }
 #endif
-  long raw = HxRead();
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
-  if (raw == (-2147483647L - 1L)) {
+  long raw = 0;
+  if (!HxTryRead(raw)) {
     if (HxRuntime.expired(millis())) {
       ++HxTimeoutCount;
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Runtime timeout; retry in 5s"));
@@ -504,6 +522,7 @@ void HxEvery100mSecond(void) {
   }
   HxRuntime.sample(millis());
 #else
+  long raw = HxRead();
   if (-1 == raw) { return; }
 #endif
 
