@@ -810,6 +810,8 @@ void HandleHxAction(void) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
 #include "tasmota_xsns_sensor/fish_hx_endurance.h"
 static FishHxEndurance HxEndurance;
+#include "tasmota_xsns_sensor/fish_hx_stats.h"
+static FishHxStats HxStats;
 static uint32_t HxEndCal, HxEndRef, HxEndMax, HxEndPrec;
 static int32_t HxEndTare;
 static bool HxEndReady() {
@@ -825,6 +827,29 @@ bool Xsns34(uint32_t function) {
   bool result = false;
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (FUNC_EVERY_100_MSECOND == function && HxStats.phase == 1) {
+    HxStats.tick(millis(), FishGetWeightSnapshot(), ESP.getFreeHeap());
+  }
+  if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index &&
+      XdrvMailbox.payload >= 97 && XdrvMailbox.payload <= 101) {
+    const int cmd = XdrvMailbox.payload;
+    if (cmd == 97 || cmd == 100 || cmd == 101) {
+      if (HxEndurance.active() || !FishGetWeightSnapshot().available ||
+          !HxStats.start(millis(), cmd == 97 ? 120000u : cmd == 100 ? 300000u : 1800000u, ESP.getFreeHeap())) {
+        Response_P(PSTR("{\"FishHxStats\":\"Rejected\"}")); return true;
+      }
+    } else if (cmd == 99) { HxStats.stop(); }
+    Response_P(PSTR("{\"FishHxStats\":{\"Phase\":%u,\"Count\":%u,\"UnavailablePolls\":%u,\"Min\":%d,\"Max\":%d,\"MeanMilliGrams\":%d,\"VarianceMilliGram2\":%u,\"First\":%d,\"Last\":%d,\"MinIntervalMs\":%u,\"MaxIntervalMs\":%u,\"MaxAgeMs\":%u,\"MinHeapBytes\":%u,\"StateBytes\":%u}}"),
+      unsigned(HxStats.phase), HxStats.count, HxStats.unavailable, HxStats.minimum, HxStats.maximum,
+      int32_t(HxStats.mean > 2147483.0 ? 2147483647.0 : HxStats.mean < -2147483.0 ? -2147483648.0 : HxStats.mean * 1000.0),
+      uint32_t(HxStats.count ? (HxStats.m2 / HxStats.count * 1000.0 > 4294967295.0 ? 4294967295.0 : HxStats.m2 / HxStats.count * 1000.0) : 0.0),
+      HxStats.first, HxStats.last, HxStats.minInterval, HxStats.maxInterval, HxStats.maxAge, HxStats.minHeap, unsigned(sizeof(HxStats)));
+    return true;
+  }
+  if (HxStats.phase == 1 && FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index &&
+      XdrvMailbox.payload != 90 && XdrvMailbox.payload != 96) {
+    Response_P(PSTR("{\"FishHxStats\":\"Busy\"}")); return true;
+  }
   if (FUNC_EVERY_100_MSECOND == function && HxEndurance.active()) {
     const uint32_t now = millis();
     HxEndAction(HxEndurance.tick(now, HxEndReady(), !Hx, HxTimeoutCount, HxInitCount,
