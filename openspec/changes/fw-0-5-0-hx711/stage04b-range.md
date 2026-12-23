@@ -1,0 +1,3 @@
+# Stage 04b — Diagnostic range validation
+
+Sensor34 102 preserves the native nonnegative weight and reports SignedGrams before clamping. Freshness/availability take precedence. Provisional inclusive range: -2 g to configured weight_max * 1000 g. Reasons 3 underload, 4 overload, 5 invalid range configuration. RangeChecked indicates the range check was applicable, not that it passed. Adds 4 bytes persistent state. No actuator integration or calibration changes. ADC saturation detection remains pending: filtered scaled raw data cannot establish individual ADC clipping. Do not physically overload the cell. Hardware capacity and negative tolerance require qualification. Stage03d step response and all hardware blockers remain open.

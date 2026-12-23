@@ -415,6 +415,7 @@ bool HxCommand(void) {
 static FishHxRuntime HxRuntime;
 #include "tasmota_xsns_sensor/fish_hx_snapshot.h"
 static FishHxSnapshot HxSnapshot;
+static int32_t HxSignedGrams = 0;
 void FishHxInvalidateSnapshot(void) { HxSnapshot.invalidate(); Hx->sample_count = 0; }
 FishWeightSnapshot FishGetWeightSnapshot(void) {
   const bool eligible = Hx && HxRuntime.fresh() && !Hx->calibrate_step && !Hx->tare_flg &&
@@ -582,6 +583,9 @@ void HxEvery100mSecond(void) {
 
     long value = Hx->raw_absolute - Hx->offset;      // Uncalibrated value
     Hx->weight = value / Hx->scale;                  // grams
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    HxSignedGrams = Hx->weight;
+#endif
     if (Hx->weight < 0) {                            // We currently do not support negative weight
       Hx->weight = 0;
     }
@@ -830,11 +834,14 @@ bool Xsns34(uint32_t function) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
   if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index && XdrvMailbox.payload == 102) {
     const FishWeightSnapshot snapshot = FishGetWeightSnapshot();
-    const auto reason = FishHxValidation::check(snapshot);
+    const uint32_t maxGrams = uint32_t(Settings->weight_max) * 1000u;
+    const int32_t signedGrams = snapshot.available ? HxSignedGrams : 0;
+    const auto reason = FishHxValidation::range(snapshot, signedGrams, maxGrams);
     const bool valid = reason == FishHxValidation::Ok;
-    Response_P(PSTR("{\"FishWeightValidation\":{\"Available\":%u,\"Valid\":%u,\"Reason\":%u,\"WeightGrams\":%d,\"TimestampMs\":%u,\"Sequence\":%u,\"AgeMs\":%u,\"RangeChecked\":0,\"StabilityChecked\":0}}"),
+    Response_P(PSTR("{\"FishWeightValidation\":{\"Available\":%u,\"Valid\":%u,\"Reason\":%u,\"WeightGrams\":%d,\"TimestampMs\":%u,\"Sequence\":%u,\"AgeMs\":%u,\"RangeChecked\":%u,\"StabilityChecked\":0,\"SignedGrams\":%d,\"MaxGrams\":%u}}"),
       unsigned(snapshot.available), unsigned(valid), unsigned(reason), valid ? snapshot.weightGrams : 0,
-      snapshot.timestampMs, snapshot.sequence, snapshot.ageMs);
+      snapshot.timestampMs, snapshot.sequence, snapshot.ageMs,
+      unsigned(FishHxValidation::check(snapshot) == FishHxValidation::Ok && maxGrams && maxGrams <= INT32_MAX), signedGrams, maxGrams);
     return true;
   }
   if (FUNC_EVERY_100_MSECOND == function && HxStats.phase == 1) {
