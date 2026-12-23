@@ -170,6 +170,7 @@ bool HxIsReady(uint16_t timeout) {
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
 #include "tasmota_xsns_sensor/fish_hx_sample.h"
+#include "tasmota_xsns_sensor/fish_hx_filter.h"
 bool HxTryRead(long &raw) {
 #else
 long HxRead(void) {
@@ -536,6 +537,10 @@ void HxEvery100mSecond(void) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
     HxRuntime.window();
 #endif
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    static_assert(HX_SAMPLES == 10, "Fish filter requires ten samples");
+    Hx->raw_absolute = FishHxTrimmedMean10(Hx->reads) * Settings->weight_precision;
+#else
     // Sort HX_SAMPLES
     for (uint32_t i = 0; i < HX_SAMPLES; i++) {
       for (uint32_t j = i + 1; j < HX_SAMPLES; j++) {
@@ -550,6 +555,7 @@ void HxEvery100mSecond(void) {
       sum_raw += Hx->reads[i];
     }
     Hx->raw_absolute = (sum_raw / (HX_SAMPLES -4)) * Settings->weight_precision;  // Uncalibrated value
+#endif
     Hx->raw = Hx->raw_absolute / Hx->scale;          // grams
 
     if ((0 == Settings->weight_user_tare) && Hx->tare_flg) {  // Reset scale based on current load
