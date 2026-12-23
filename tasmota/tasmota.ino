@@ -110,6 +110,9 @@
 
 // Structs
 #include "include/tasmota_types.h"
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR) && defined(USE_HX711)
+#include "tasmota_xsns_sensor/fish_hx_snapshot.h"
+#endif
 
 /*********************************************************************************************\
  * Global variables
