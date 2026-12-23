@@ -290,6 +290,9 @@ void SetWeightDelta(void) {
  * Sensor34 12 <value B>           - Set B = b * 10^6 for raw to absolute weight conversion: y=a*x+b
 \*********************************************************************************************/
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+void FishHxInvalidateSnapshot(void);
+#endif
 bool HxCommand(void) {
   bool serviced = true;
   bool show_parms = true;
@@ -298,6 +301,9 @@ bool HxCommand(void) {
     if ((' ' == XdrvMailbox.data[ca]) || ('=' == XdrvMailbox.data[ca])) { XdrvMailbox.data[ca] = ','; }
   }
   bool any_value = (ArgC() > 1);
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (any_value || XdrvMailbox.payload == 1 || XdrvMailbox.payload == 2) { FishHxInvalidateSnapshot(); }
+#endif
   long value;
   char argument[XdrvMailbox.data_len];
   if (any_value) { 
@@ -407,6 +413,15 @@ bool HxCommand(void) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
 #include "tasmota_xsns_sensor/fish_hx_runtime.h"
 static FishHxRuntime HxRuntime;
+#include "tasmota_xsns_sensor/fish_hx_snapshot.h"
+static FishHxSnapshot HxSnapshot;
+void FishHxInvalidateSnapshot(void) { HxSnapshot.invalidate(); Hx->sample_count = 0; }
+FishWeightSnapshot FishGetWeightSnapshot(void) {
+  const bool eligible = Hx && HxRuntime.fresh() && !Hx->calibrate_step && !Hx->tare_flg &&
+    Settings->weight_calibration && Settings->weight_user_tare &&
+    !Settings->weight_absconv_a && !Settings->weight_absconv_b && !HxFault.blocked(millis());
+  return HxSnapshot.get(millis(), eligible, Hx ? Hx->weight : 0, Hx ? Hx->raw_absolute : 0);
+}
 #endif
 
 long HxWeight(void) {
@@ -515,6 +530,7 @@ void HxEvery100mSecond(void) {
       ++HxTimeoutCount;
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Runtime timeout; retry in 5s"));
       HxRuntime.begin(millis());
+      HxSnapshot.invalidate();
       HxStartup.finish(millis(), false);
       free(Hx);
       Hx = nullptr;
@@ -640,6 +656,9 @@ void HxEvery100mSecond(void) {
         Hx->weight_diff = Hx->weight_delta +2;
       }
     } else {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+      HxSnapshot.publish(millis());
+#endif
       if (Settings->SensorBits1.hx711_json_weight_change) {
         if (abs(Hx->weight - Hx->weight_diff) > Hx->weight_delta) {  // Use weight_delta threshold to decrease "ghost" weights
           Hx->weight_diff = Hx->weight;
@@ -797,7 +816,7 @@ static bool HxEndReady() {
   return Hx && HxRuntime.fresh() && !Hx->calibrate_step && !Hx->tare_flg && Settings->weight_user_tare;
 }
 static void HxEndAction(FishHxEndurance::Action action, uint32_t now) {
-  if (action == FishHxEndurance::StartFault) { HxFault.start(now); }
+  if (action == FishHxEndurance::StartFault) { HxSnapshot.invalidate(); HxFault.start(now); }
   if (action == FishHxEndurance::ClearFault) { HxFault.clear(); }
 }
 #endif
@@ -825,6 +844,12 @@ bool Xsns34(uint32_t function) {
       unsigned(HxEndurance.phase), unsigned(HxEndurance.completed), HxEndurance.minHeap, HxEndurance.maxRecovery);
     return true;
   }
+  if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index && XdrvMailbox.payload == 96) {
+    const FishWeightSnapshot snapshot = FishGetWeightSnapshot();
+    Response_P(PSTR("{\"FishWeightSnapshot\":{\"Available\":%u,\"WeightGrams\":%d,\"Raw\":%d,\"TimestampMs\":%u,\"Sequence\":%u,\"AgeMs\":%u}}"),
+      unsigned(snapshot.available), snapshot.weightGrams, snapshot.raw, snapshot.timestampMs, snapshot.sequence, snapshot.ageMs);
+    return true;
+  }
   if (HxEndurance.active() && FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index && XdrvMailbox.payload != 90) {
     Response_P(PSTR("{\"FishHxRegression\":\"Busy\"}")); return true;
   }
@@ -836,6 +861,7 @@ bool Xsns34(uint32_t function) {
         Response_P(PSTR("{\"FishHxFault\":\"Rejected\"}"));
         return true;
       }
+      HxSnapshot.invalidate();
       HxFault.start(millis());
     } else if (XdrvMailbox.payload == 92) {
       HxFault.clear();
@@ -862,7 +888,7 @@ bool Xsns34(uint32_t function) {
     if (HxStartup.poll(now, !HxFault.blocked(now) && digitalRead(Pin(GPIO_HX711_DAT)) == LOW)) {
       HxInit();
       HxStartup.finish(now, Hx != nullptr);
-      if (Hx) { ++HxInitCount; HxRuntime.begin(millis()); }
+      if (Hx) { ++HxInitCount; HxRuntime.begin(millis()); HxSnapshot.invalidate(); }
     } else if (was_waiting && !HxStartup.waiting()) {
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup timeout; retry in 5s"));
     }
