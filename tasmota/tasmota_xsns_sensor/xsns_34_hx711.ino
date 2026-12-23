@@ -763,10 +763,46 @@ void HandleHxAction(void) {
  * Interface
 \*********************************************************************************************/
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+#include "tasmota_xsns_sensor/fish_hx_endurance.h"
+static FishHxEndurance HxEndurance;
+static uint32_t HxEndCal, HxEndRef, HxEndMax, HxEndPrec;
+static int32_t HxEndTare;
+static bool HxEndReady() {
+  return Hx && HxRuntime.fresh() && !Hx->calibrate_step && !Hx->tare_flg && Settings->weight_user_tare;
+}
+static void HxEndAction(FishHxEndurance::Action action, uint32_t now) {
+  if (action == FishHxEndurance::StartFault) { HxFault.start(now); }
+  if (action == FishHxEndurance::ClearFault) { HxFault.clear(); }
+}
+#endif
+
 bool Xsns34(uint32_t function) {
   bool result = false;
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (FUNC_EVERY_100_MSECOND == function && HxEndurance.active()) {
+    const uint32_t now = millis();
+    HxEndAction(HxEndurance.tick(now, HxEndReady(), !Hx, HxTimeoutCount, HxInitCount,
+      ESP.getFreeHeap(), HxEndCal == Settings->weight_calibration && HxEndRef == Settings->weight_reference &&
+      HxEndMax == Settings->weight_max && HxEndPrec == Settings->weight_precision && HxEndTare == Settings->weight_user_tare), now);
+  }
+  if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index &&
+      XdrvMailbox.payload >= 93 && XdrvMailbox.payload <= 95) {
+    if (XdrvMailbox.payload == 93) {
+      if (!HxEndurance.start(millis(), ESP.getFreeHeap(), HxEndReady() && !HxFault.blocked(millis()))) {
+        Response_P(PSTR("{\"FishHxRegression\":\"Rejected\"}")); return true;
+      }
+      HxEndCal = Settings->weight_calibration; HxEndRef = Settings->weight_reference;
+      HxEndMax = Settings->weight_max; HxEndPrec = Settings->weight_precision; HxEndTare = Settings->weight_user_tare;
+    } else if (XdrvMailbox.payload == 95) { HxEndAction(HxEndurance.stop(), millis()); }
+    Response_P(PSTR("{\"FishHxRegression\":{\"Phase\":%u,\"Completed\":%u,\"Target\":100,\"MinHeapBytes\":%u,\"MaxRecoveryMs\":%u}}"),
+      unsigned(HxEndurance.phase), unsigned(HxEndurance.completed), HxEndurance.minHeap, HxEndurance.maxRecovery);
+    return true;
+  }
+  if (HxEndurance.active() && FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index && XdrvMailbox.payload != 90) {
+    Response_P(PSTR("{\"FishHxRegression\":\"Busy\"}")); return true;
+  }
   if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index &&
       XdrvMailbox.payload >= 90 && XdrvMailbox.payload <= 92) {
     if (XdrvMailbox.payload == 91) {
