@@ -166,7 +166,11 @@ long HxRead(void) {
   }
 #endif  // USE_I2C && USE_HX711_M5SCALES
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (!HxIsReady(0)) { return (-2147483647L - 1L); }
+#else
   if (!HxIsReady(HX_TIMEOUT)) { return -1; }
+#endif
 
   uint8_t data[3] = { 0 };
   uint8_t filler = 0x00;
@@ -371,7 +375,15 @@ bool HxCommand(void) {
 
 /*********************************************************************************************/
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+#include "tasmota_xsns_sensor/fish_hx_runtime.h"
+static FishHxRuntime HxRuntime;
+#endif
+
 long HxWeight(void) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (!Hx || !HxRuntime.fresh()) { return 0; } // Legacy API, not a validity contract.
+#endif
   return (Hx->calibrate_step < HX_CAL_FAIL) ? Hx->weight : 0;
 }
 
@@ -464,8 +476,25 @@ void HxInit(void) {
 }
 
 void HxEvery100mSecond(void) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (Hx->sample_count > HX_SAMPLES) { return; }
+#endif
   long raw = HxRead();
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (raw == (-2147483647L - 1L)) {
+    if (HxRuntime.expired(millis())) {
+      AddLog(LOG_LEVEL_INFO, PSTR("HX7: Runtime timeout; retry in 5s"));
+      HxRuntime.begin(millis());
+      HxStartup.finish(millis(), false);
+      free(Hx);
+      Hx = nullptr;
+    }
+    return;
+  }
+  HxRuntime.sample(millis());
+#else
   if (-1 == raw) { return; }
+#endif
 
   if (Hx->sample_count < HX_SAMPLES) {               // Test for HxSaveBeforeRestart()
     Hx->reads[Hx->sample_count] = raw;
@@ -474,6 +503,9 @@ void HxEvery100mSecond(void) {
   Hx->sample_count++;
   if (HX_SAMPLES == Hx->sample_count) {
     Hx->sample_count = 0;
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    HxRuntime.window();
+#endif
     // Sort HX_SAMPLES
     for (uint32_t i = 0; i < HX_SAMPLES; i++) {
       for (uint32_t j = i + 1; j < HX_SAMPLES; j++) {
@@ -604,6 +636,9 @@ const char HTTP_HX711_CAL[] PROGMEM =
 #endif  // USE_WEBSERVER
 
 void HxShow(bool json) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (!HxRuntime.fresh()) { return; }
+#endif
   char scount[30] = { 0 };
 
   uint16_t count = 0;
@@ -734,6 +769,7 @@ bool Xsns34(uint32_t function) {
     if (HxStartup.poll(now, digitalRead(Pin(GPIO_HX711_DAT)) == LOW)) {
       HxInit();
       HxStartup.finish(now, Hx != nullptr);
+      if (Hx) { HxRuntime.begin(millis()); }
     } else if (was_waiting && !HxStartup.waiting()) {
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup timeout; retry in 5s"));
     }

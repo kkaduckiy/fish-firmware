@@ -20,5 +20,12 @@
 ## Stage 02a — startup recovery
 - [x] B.1 Implement bounded nonblocking GPIO readiness polling and startup retry
 - [x] B.2 Host test startup policy and millis wrap
-- [ ] B.3 Target build and hardware startup regression
+- [x] B.3 Target build and hardware startup regression (Boot 55 and 56; include path fix)
 - [ ] B.4 Runtime disconnect recovery, freshness and calibration validity (next stages)
+
+## Stage 02b — runtime recovery
+- [x] C.1 Implement nonblocking GPIO reads and timeout recovery
+- [x] C.2 Host policy tests for timeout, retry and wrap
+- [ ] C.3 Target build and normal hardware regression
+- [ ] C.4 Controlled fault injection, recovery and repeated-cycle heap checks
+- [ ] C.5 Full freshness and calibration validity contract (later stages)
