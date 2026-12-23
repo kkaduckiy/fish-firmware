@@ -142,7 +142,17 @@ long HxM5ReadRaw(void) {
 
 /*********************************************************************************************/
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+#include "tasmota_xsns_sensor/fish_hx_fault.h"
+static FishHxFault HxFault;
+static uint32_t HxTimeoutCount = 0;
+static uint32_t HxInitCount = 0;
+#endif
+
 bool HxIsReady(uint16_t timeout) {
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (HxFault.blocked(millis())) { return false; }
+#endif
 
 #if defined(USE_I2C) && defined(USE_HX711_M5SCALES)
   if (Hx->pin_dout == Hx->pin_sck) { 
@@ -483,6 +493,7 @@ void HxEvery100mSecond(void) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
   if (raw == (-2147483647L - 1L)) {
     if (HxRuntime.expired(millis())) {
+      ++HxTimeoutCount;
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Runtime timeout; retry in 5s"));
       HxRuntime.begin(millis());
       HxStartup.finish(millis(), false);
@@ -756,6 +767,27 @@ bool Xsns34(uint32_t function) {
   bool result = false;
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index &&
+      XdrvMailbox.payload >= 90 && XdrvMailbox.payload <= 92) {
+    if (XdrvMailbox.payload == 91) {
+      if (!Hx || !HxRuntime.fresh() || Hx->calibrate_step || Hx->tare_flg ||
+          !Settings->weight_user_tare || HxFault.blocked(millis())) {
+        Response_P(PSTR("{\"FishHxFault\":\"Rejected\"}"));
+        return true;
+      }
+      HxFault.start(millis());
+    } else if (XdrvMailbox.payload == 92) {
+      HxFault.clear();
+    }
+    Response_P(PSTR("{\"FishHxStatus\":{\"Injected\":%u,\"Initialized\":%u,\"WindowReady\":%u,\"Timeouts\":%u,\"Inits\":%u}}"),
+      unsigned(HxFault.blocked(millis())), unsigned(Hx != nullptr),
+      unsigned(Hx && HxRuntime.fresh()), HxTimeoutCount, HxInitCount);
+    return true;
+  }
+  if (HxFault.blocked(millis()) && FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index) {
+    Response_P(PSTR("{\"FishHxFault\":\"Diagnostic fault active\"}"));
+    return true;
+  }
   if (!Hx && FUNC_EVERY_100_MSECOND == function && TasmotaGlobal.uptime >= 2 &&
       PinUsed(GPIO_HX711_DAT) && PinUsed(GPIO_HX711_SCK)) {
     const uint32_t now = millis();
@@ -766,10 +798,10 @@ bool Xsns34(uint32_t function) {
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup waiting"));
     }
     const bool was_waiting = HxStartup.waiting();
-    if (HxStartup.poll(now, digitalRead(Pin(GPIO_HX711_DAT)) == LOW)) {
+    if (HxStartup.poll(now, !HxFault.blocked(now) && digitalRead(Pin(GPIO_HX711_DAT)) == LOW)) {
       HxInit();
       HxStartup.finish(now, Hx != nullptr);
-      if (Hx) { HxRuntime.begin(millis()); }
+      if (Hx) { ++HxInitCount; HxRuntime.begin(millis()); }
     } else if (was_waiting && !HxStartup.waiting()) {
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup timeout; retry in 5s"));
     }
