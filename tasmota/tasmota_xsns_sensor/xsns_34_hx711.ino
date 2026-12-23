@@ -824,6 +824,11 @@ static int32_t HxEndTare;
 static bool HxEndReady() {
   return Hx && HxRuntime.fresh() && !Hx->calibrate_step && !Hx->tare_flg && Settings->weight_user_tare;
 }
+static bool HxValidationReady() {
+  const auto snapshot = FishGetWeightSnapshot();
+  return FishHxValidation::range(snapshot, HxSignedGrams, uint32_t(Settings->weight_max) * 1000u) == FishHxValidation::Ok &&
+    HxStability.stable() && HxSignedGrams >= 348 && HxSignedGrams <= 352;
+}
 static void HxEndAction(FishHxEndurance::Action action, uint32_t now) {
   if (action == FishHxEndurance::StartFault) { HxSnapshot.invalidate(); HxStability.reset(); HxFault.start(now); }
   if (action == FishHxEndurance::ClearFault) { HxFault.clear(); }
@@ -877,19 +882,28 @@ bool Xsns34(uint32_t function) {
   }
   if (FUNC_EVERY_100_MSECOND == function && HxEndurance.active()) {
     const uint32_t now = millis();
-    HxEndAction(HxEndurance.tick(now, HxEndReady(), !Hx, HxTimeoutCount, HxInitCount,
+    HxEndAction(HxEndurance.tick(now, HxEndurance.validation ? HxValidationReady() : HxEndReady(), !Hx, HxTimeoutCount, HxInitCount,
       ESP.getFreeHeap(), HxEndCal == Settings->weight_calibration && HxEndRef == Settings->weight_reference &&
-      HxEndMax == Settings->weight_max && HxEndPrec == Settings->weight_precision && HxEndTare == Settings->weight_user_tare), now);
+      HxEndMax == Settings->weight_max && HxEndPrec == Settings->weight_precision && HxEndTare == Settings->weight_user_tare &&
+      (!HxEndurance.validation || (!Settings->weight_absconv_a && !Settings->weight_absconv_b)),
+      !FishGetWeightSnapshot().available && HxStability.count() == 0), now);
   }
   if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index &&
-      XdrvMailbox.payload >= 93 && XdrvMailbox.payload <= 95) {
-    if (XdrvMailbox.payload == 93) {
-      if (!HxEndurance.start(millis(), ESP.getFreeHeap(), HxEndReady() && !HxFault.blocked(millis()))) {
+      ((XdrvMailbox.payload >= 93 && XdrvMailbox.payload <= 95) ||
+       (XdrvMailbox.payload >= 103 && XdrvMailbox.payload <= 105))) {
+    if (XdrvMailbox.payload == 93 || XdrvMailbox.payload == 103) {
+      const bool validate = XdrvMailbox.payload == 103;
+      if (!HxEndurance.start(millis(), ESP.getFreeHeap(), (validate ? HxValidationReady() : HxEndReady()) && !HxFault.blocked(millis()), validate)) {
         Response_P(PSTR("{\"FishHxRegression\":\"Rejected\"}")); return true;
       }
       HxEndCal = Settings->weight_calibration; HxEndRef = Settings->weight_reference;
       HxEndMax = Settings->weight_max; HxEndPrec = Settings->weight_precision; HxEndTare = Settings->weight_user_tare;
-    } else if (XdrvMailbox.payload == 95) { HxEndAction(HxEndurance.stop(), millis()); }
+    } else if ((XdrvMailbox.payload == 95 || XdrvMailbox.payload == 105)) { HxEndAction(HxEndurance.stop(), millis()); }
+    if (XdrvMailbox.payload >= 103) {
+      Response_P(PSTR("{\"FishWeightRegression\":{\"Phase\":%u,\"Completed\":%u,\"Target\":100,\"Error\":%u,\"ValidationMode\":%u,\"MinHeapBytes\":%u,\"MaxStableRecoveryMs\":%u}}"),
+        unsigned(HxEndurance.phase), unsigned(HxEndurance.completed), unsigned(HxEndurance.error), unsigned(HxEndurance.validation), HxEndurance.minHeap, HxEndurance.maxRecovery);
+      return true;
+    }
     Response_P(PSTR("{\"FishHxRegression\":{\"Phase\":%u,\"Completed\":%u,\"Target\":100,\"MinHeapBytes\":%u,\"MaxRecoveryMs\":%u}}"),
       unsigned(HxEndurance.phase), unsigned(HxEndurance.completed), HxEndurance.minHeap, HxEndurance.maxRecovery);
     return true;
