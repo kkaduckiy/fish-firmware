@@ -16,3 +16,9 @@
 ## Stage 01 — architecture audit
 - [x] A.1 Inspect XSNS34 and record findings in stage01-audit.md
 - [ ] A.2 Confirm implementation contract and hardware thresholds
+
+## Stage 02a — startup recovery
+- [x] B.1 Implement bounded nonblocking GPIO readiness polling and startup retry
+- [x] B.2 Host test startup policy and millis wrap
+- [ ] B.3 Target build and hardware startup regression
+- [ ] B.4 Runtime disconnect recovery, freshness and calibration validity (next stages)

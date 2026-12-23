@@ -375,6 +375,11 @@ long HxWeight(void) {
   return (Hx->calibrate_step < HX_CAL_FAIL) ? Hx->weight : 0;
 }
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+#include "fish_hx_startup.h"
+static FishHxStartup HxStartup;
+#endif
+
 void HxInit(void) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
   AddLog(LOG_LEVEL_INFO, PSTR("HX7: Init SCK used=%u pin=%d DAT used=%u pin=%d heap=%u"),
@@ -423,14 +428,23 @@ void HxInit(void) {
 
     SetWeightDelta();
 
-    if (HxIsReady(8 * HX_TIMEOUT)) {                 // Could take 600 milliseconds after power on
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    if (HxIsReady(0)) {
+#else
+    if (HxIsReady(8 * HX_TIMEOUT)) {
+#endif
       if (!Settings->weight_max) { Settings->weight_max = HX_MAX_WEIGHT / 1000; }
       if (!Settings->weight_precision) { Settings->weight_precision = HX711_CAL_PRECISION; }
       if (!Settings->weight_calibration) { Settings->weight_calibration = HX_SCALE * Settings->weight_precision; }
       if (!Settings->weight_reference) { Settings->weight_reference = HX_REFERENCE; }
       Hx->scale = Settings->weight_calibration;
       HxTareInit();
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+      // A retry must not silently tare a loaded hopper.
+      if (HxStartup.retried()) { Hx->tare_flg = false; }
+#else
       HxRead();
+#endif
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Init ready"));
 #endif
@@ -706,12 +720,34 @@ void HandleHxAction(void) {
 bool Xsns34(uint32_t function) {
   bool result = false;
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (!Hx && FUNC_EVERY_100_MSECOND == function && TasmotaGlobal.uptime >= 2 &&
+      PinUsed(GPIO_HX711_DAT) && PinUsed(GPIO_HX711_SCK)) {
+    const uint32_t now = millis();
+    if (HxStartup.begin(now)) {
+      pinMode(Pin(GPIO_HX711_SCK), OUTPUT);
+      digitalWrite(Pin(GPIO_HX711_SCK), LOW);
+      pinMode(Pin(GPIO_HX711_DAT), INPUT);
+      AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup waiting"));
+    }
+    const bool was_waiting = HxStartup.waiting();
+    if (HxStartup.poll(now, digitalRead(Pin(GPIO_HX711_DAT)) == LOW)) {
+      HxInit();
+      HxStartup.finish(now, Hx != nullptr);
+    } else if (was_waiting && !HxStartup.waiting()) {
+      AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup timeout; retry in 5s"));
+    }
+    return false;
+  }
+  if (Hx) {
+#else
   if (FUNC_EVERY_SECOND == function) {
     if (2 == TasmotaGlobal.uptime) {                 // Fix power on init
       HxInit();
     }
   }
   else if (Hx) {
+#endif
     switch (function) {
       case FUNC_EVERY_100_MSECOND:
         HxEvery100mSecond();
