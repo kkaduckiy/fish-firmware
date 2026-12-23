@@ -376,7 +376,7 @@ long HxWeight(void) {
 }
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
-#include "fish_hx_startup.h"
+#include "tasmota_xsns_sensor/fish_hx_startup.h"
 static FishHxStartup HxStartup;
 #endif
 
