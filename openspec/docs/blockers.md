@@ -21,7 +21,9 @@
 ## FISH-FW-DEF-002 — MQTT recovery crash (P1, OPEN / DEFERRED)
 2026-12-22: ASA network interruption caused Online true -> false, transitions 1 -> 2; recovery accompanied by Exception 29, EPC 4000df64, EXCVADDR 00000000, uptime reset. Sampled minimum heap 10896 B. Root cause unknown. User approved deferral; development may continue, production blocked. Investigate in FW-0.8.0 and requalify in FW-0.12.0. Preserve matching ELF and Status 12 locally. No claim of successful recovery.
 
-## FISH-FW-DEF-003 — GPIO2 Boot & Reset Transient (P0 OPEN)
+## FISH-FW-DEF-001 — GPIO2 Boot & Reset Transient (P0 OPEN)
 User observed brief LED flash on USB reconnection and Restart 1. POWER1 OFF after boot does not prove absence of electrical pulses. Polarity, duration and cause unmeasured. Stage 05 instrumented qualification and independent interlock required. No motor connection.
 
 - FISH-FW-DEF-003: HX711 initialization failure after Stage 04b; recovered with diagnostic build, boots 46-49 successful, calibration retained. Root cause unknown; OPEN / DEFERRED to FW-0.5.0.
+
+FW-0.4.0 acceptance: boots 51/52 passed HX711 acquisition and retained calibration. DEF-003 remains deferred, not resolved.

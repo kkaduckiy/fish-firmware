@@ -1,0 +1,28 @@
+g++ (Debian 14.2.0-19) 14.2.0
+PASS local deadline without network; durable order; no physical feedback
+PASS strict wire, mode union, invalid dates and duplicate keys
+PASS authorization, freshness, TTL, scope, profile and weight denied
+PASS three modes: until time UTC leap forward/back, until off finite hard limit
+PASS no deadline extension, dedup operation id, busy and min-off
+PASS four independent channels, default concurrency and scope STOP
+PASS shared resource, scoped interlock and global stop
+PASS ordinary OFF matches operation, no stale OFF or catch-up
+PASS durable boot recovery, no repeated operation, conservative budget
+PASS budget reservation persists, no reset or refund after interrupt
+PASS planned local duration and expired slot, no complete plan protocol
+PASS faults before durable marker, arm failure, post-ON failure and STOP failure
+PASS journal capacity and corrupt/missing state fail closed
+PASS wraparound and independent model cutoff during suspended supervisor
+PASS no extension while persisting marker; clock fault stops active
+PASS POSIX durable store, restart and CRC / torn-write refusal
+TOTAL 16 passed, 0 failed
+PASS fixture JSON: duration, dedup, offline autonomous cutoff, durable event
+PASS subprocess SIGKILL/restart: no replay, reserved budget, unknown outcome, corrupt state blocked
+TOTAL 2 process scenarios passed
+Embedded lifecycle: PASS; state=16 bytes
+Regression runner PASS; state=24 bytes
+Safety gate: PASS (65536 masks, idempotence, channel isolation)
+STOP input fixture PASS
+STOP latch diagnostic fixture PASS
+Virtual duration fixture PASS; state=12 bytes
+Virtual policy PASS; state=12 bytes

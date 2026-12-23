@@ -1,4 +1,4 @@
-// Fish FW 0.3.0 diagnostic adapter. No actuator or command ingress.
+// Fish FW 0.4.0 diagnostic adapter. No actuator or command ingress.
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
 #define XDRV_97 97
 #include "tasmota_xdrv_driver/fish_diagnostic_state.h"
@@ -24,7 +24,7 @@ static void FishPollStop() {
   if (FishInput.sample(millis(), !FishStopMapped() || digitalRead(13) == LOW)) FishApplyStop();
 }
 const char kFishCommands[] PROGMEM = "Fish|Version|Status|Info|Diagnostics|Memory|TestStart|TestStop|RegressionStart|RegressionStatus|RegressionStop|EmergencyStop|FaultReset|SafetyStatus";
-void CmndFishVersion(void) { Response_P(PSTR("{\"FishVersion\":\"0.3.0\"}")); }
+void CmndFishVersion(void) { Response_P(PSTR("{\"FishVersion\":\"0.4.0\"}")); }
 void CmndFishStatus(void) {
   Response_P(PSTR("{\"FishStatus\":{\"Phase\":\"%s\",\"PhysicalActuation\":false,\"CoreIntegrated\":false,\"LifecycleIntegrated\":true,\"CorePhase\":\"%s\",\"Latched\":true,\"LogicalOn\":false,\"ExecutionIntegrated\":true,\"ExecutionPhase\":\"%s\",\"VirtualOn\":%s}}"), FishDiag.ready ? "DIAGNOSTIC" : "BOOT", FishCore.phaseName(), FishVirtualHal::phaseName(FishPolicy.execution()), FishVirtualHal::output(FishPolicy.execution()) ? "true" : "false");
 }

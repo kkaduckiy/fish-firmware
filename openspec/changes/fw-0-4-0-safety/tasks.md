@@ -29,3 +29,5 @@ Stage 04a: configuration mutation guards for Module, Template, indexed/JSON GPIO
 Stage 04b: Stage 04a target evidence confirms console and WebUI guards and POWER2 OFF/ON. Runtime guards reject unsafe PowerOnState, PulseTime1, VRelay and SetOption0/73 mutations; common pulse timer inhibits channel 1. Target evidence pending; task 4.2 remains open.
 
 Stage 04c: Stage 04b console checks passed. HX711 recovered with diagnostic logging; root cause deferred to FW-0.5.0. Reset, restore and firmware upload guards added; host regression passed. Target verification and remaining lifecycle paths pending; task 4.2 remains open.
+
+Release acceptance: diagnostic development scope accepted on 2026-12-23; see fish/releases/0.4.0/report.md. Tasks 1.2–4.2 remain open for full path audit and physical qualification; 5.1/5.2 remain open. No archive or production approval.
