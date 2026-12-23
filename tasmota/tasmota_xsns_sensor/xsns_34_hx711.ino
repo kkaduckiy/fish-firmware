@@ -812,6 +812,7 @@ void HandleHxAction(void) {
 static FishHxEndurance HxEndurance;
 #include "tasmota_xsns_sensor/fish_hx_stats.h"
 static FishHxStats HxStats;
+#include "tasmota_xsns_sensor/fish_hx_validation.h"
 static uint32_t HxEndCal, HxEndRef, HxEndMax, HxEndPrec;
 static int32_t HxEndTare;
 static bool HxEndReady() {
@@ -827,6 +828,15 @@ bool Xsns34(uint32_t function) {
   bool result = false;
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index && XdrvMailbox.payload == 102) {
+    const FishWeightSnapshot snapshot = FishGetWeightSnapshot();
+    const auto reason = FishHxValidation::check(snapshot);
+    const bool valid = reason == FishHxValidation::Ok;
+    Response_P(PSTR("{\"FishWeightValidation\":{\"Available\":%u,\"Valid\":%u,\"Reason\":%u,\"WeightGrams\":%d,\"TimestampMs\":%u,\"Sequence\":%u,\"AgeMs\":%u,\"RangeChecked\":0,\"StabilityChecked\":0}}"),
+      unsigned(snapshot.available), unsigned(valid), unsigned(reason), valid ? snapshot.weightGrams : 0,
+      snapshot.timestampMs, snapshot.sequence, snapshot.ageMs);
+    return true;
+  }
   if (FUNC_EVERY_100_MSECOND == function && HxStats.phase == 1) {
     HxStats.tick(millis(), FishGetWeightSnapshot(), ESP.getFreeHeap());
   }
