@@ -11,7 +11,7 @@
 | AT-005 | Heap soak 24 ч | 0.5.0; HW-09 | P1 | HIL | IMPLEMENTING |
 | AT-006 | Restart во время RUNNING | 0.3.0/09; 0.4.0 | P0 | HIL | BACKLOG |
 | AT-007 | MQTT reconnect | 0.3.0/07; 0.8.0 | P1 | HIL | BACKLOG |
-| AT-008 | Сохранение калибровки | 0.5.0 | P0 | HIL | BACKLOG |
+| AT-008 | Сохранение калибровки | 0.5.0 | P0 | HIL | IMPLEMENTING |
 | AT-009 | Безопасность POWER1 | 0.4.0; HW-07 | P0 | HIL+fixture | BACKLOG |
 | AT-010 | Allure и evidence | autotest | P1 | Host | BACKLOG |
 | AT-011 | Независимый STOP | HW-08 | P0 | HIL+fixture | BACKLOG |
@@ -19,7 +19,7 @@
 | AT-013 | OTA/LittleFS recovery | HW-10 | P1 | HIL+fixture | BACKLOG |
 | AT-014 | HX711 startup intermittent | DEF-003 | P1 | HIL | BACKLOG |
 | AT-015 | Физический переход веса | 0.5.0/03d D; 08 | P1 | HIL+fixture | BACKLOG |
-| AT-016 | Диапазон и калибровка | HW-04/06; 0.5.0/05 | P0 | HIL+fixture | BACKLOG |
+| AT-016 | Диапазон и калибровка | HW-04/06; 0.5.0/05 | P0 | HIL+fixture | IMPLEMENTING |
 | AT-017 | ACL и конфигурация | CFG-01; NET-01 | P1 | Integration | BACKLOG |
 | AT-018 | Worker resubscribe | FISH-DEF-MQTT-001 | P1 | Server | BACKLOG |
 | AT-019 | Виртуальное исполнение | 0.3.0/09 | P1 | HIL | BACKLOG |
@@ -230,3 +230,6 @@ Operator Stage03: 25/25 host PASS, empty smoke PASS, stress regression 100/100 P
 
 ## Autotest Stage 05 / docs.12
 AT-004 RUNNING per operator; evidence pending. AT-005 IMPLEMENTING: read-only 24h soak, 30s pause between polls, CSV/JSON/JUnit/Allure, uptime and safety checks. Host 38/38 PASS (virtual clock); HIL NOT_RUN. Trend metric first versus last decile median heap; threshold requires operator agreement before launch. No blockers closed.
+
+## Autotest Stage 06 / docs.13
+AT-004 HIL PASS: artifacts(2).tar, 1658 samples, 0 unavailable, max age 1621 ms, min heap 12352 B. AT-005 Windows host 38/38 and smoke PASS; preflight rejected 351 g, 24h deferred; Task CLI forwarding unresolved. AT-008/016 IMPLEMENTING: read-only calibration checkpoints, host 44/44 PASS; restart/fault and physical range HIL pending. No hardware blockers closed.
