@@ -42,6 +42,14 @@ class FishHxCalibrationSession {
     if (phase_ != Phase::Ready) return false;
     out = candidate_; return true;
   }
+  bool commitCandidate(uint8_t precision, uint16_t maxKg, uint32_t &reference,
+                       FishHxCalibration::Candidate &out) const {
+    if (phase_ != Phase::Ready || precision != precision_ || maxKg != maxKg_) return false;
+    int32_t offset = 0;
+    if (FishHxCalibration::validate(candidate_.factor, candidate_.tare, precision_, reference_, maxKg_, offset)
+        != FishHxCalibration::Error::Ok || offset != candidate_.offset) return false;
+    reference = reference_; out = candidate_; return true;
+  }
   // Acknowledgement only: caller must perform a successful synchronous commit
   // after tick and candidate retrieval, without yielding or changing interlocks.
   bool acknowledgeCommit(uint32_t now, bool available, bool safe) {

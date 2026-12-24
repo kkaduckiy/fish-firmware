@@ -14,7 +14,12 @@ int main() {
   assert(!s.capture(4,z,true)); assert(!s.candidate(c));
   assert(s.capture(5,l,true)); assert(s.candidate(c));
   assert(c.factor==400 && c.tare==-211 && c.offset==-84400);
-  assert(s.acknowledgeCommit(6,true,true)); assert(!s.candidate(c));
+  uint32_t ref=0;
+  assert(!s.commitCandidate(2,20,ref,c)); assert(ref==0);
+  assert(!s.commitCandidate(1,21,ref,c)); assert(ref==0);
+  assert(s.commitCandidate(1,20,ref,c)); assert(ref==350);
+  assert(s.acknowledgeCommit(6,true,true));
+  assert(!s.commitCandidate(1,20,ref,c)); assert(!s.candidate(c));
   assert(s.phase()==S::Phase::Completed);
   for (unsigned i=0;i<3;++i) {
     assert(s.start(10,1,350,20,z,true));

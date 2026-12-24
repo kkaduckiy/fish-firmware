@@ -876,7 +876,7 @@ bool Xsns34(uint32_t function) {
   }
   if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index) {
     const int cmd = XdrvMailbox.payload;
-    if (cmd >= 106 && cmd <= 111) {
+    if (cmd >= 106 && cmd <= 112) {
       const uint32_t now = millis();
       const auto sample = HxRawSample();
       const bool safe = HxCalibrationSafe();
@@ -900,6 +900,28 @@ bool Xsns34(uint32_t function) {
         const auto expected = cmd == 108 ? FishHxCalibrationSession::Phase::WaitZero : FishHxCalibrationSession::Phase::WaitReference;
         accepted = HxCalibration.phase() == expected && HxCalibration.capture(now, sample, safe);
       } else if (cmd == 110) { accepted = HxCalibration.cancel(); }
+      else if (cmd == 112) {
+        FishHxCalibration::Candidate next{};
+        uint32_t reference = 0;
+        accepted = !strcmp(XdrvMailbox.data, "112") && sample.available && sample.stable && safe &&
+          !HxEndurance.active() && HxStats.phase != 1 &&
+          !Settings->weight_absconv_a && !Settings->weight_absconv_b &&
+          HxCalibration.commitCandidate(Settings->weight_precision, Settings->weight_max, reference, next);
+        if (accepted) {
+          accepted = HxCalibration.acknowledgeCommit(now, sample.available, safe);
+          if (accepted) {
+            Settings->weight_reference = reference;
+            Settings->weight_calibration = next.factor;
+            Settings->weight_user_tare = next.tare;
+            Settings->weight_offset = next.offset;
+            Hx->scale = next.factor;
+            Hx->offset = next.offset;
+            FishHxInvalidateSnapshot();
+            HxRuntime.begin(millis());
+            SettingsSave(0); // Native void API: request, not verified durable write.
+          }
+        }
+      }
       FishHxCalibration::Candidate candidate{};
       const bool ready = HxCalibration.candidate(candidate);
       Response_P(PSTR("{\"FishCalibration\":{\"Accepted\":%u,\"Phase\":%u,\"Failure\":%u,\"Error\":%u,\"Available\":%u,\"Stable\":%u,\"Raw\":%d,\"Sequence\":%u,\"CandidateReady\":%u,\"Factor\":%u,\"Tare\":%d,\"Offset\":%d}}"),
@@ -907,7 +929,8 @@ bool Xsns34(uint32_t function) {
         unsigned(sample.available), unsigned(sample.stable), sample.raw, sample.sequence, unsigned(ready), candidate.factor, candidate.tare, candidate.offset);
       return true;
     }
-    if (HxCalibration.active() && cmd != 90 && cmd != 96) {
+    if (HxCalibration.active() && cmd != 90 && cmd != 96 &&
+        !(cmd == 3 && !strcmp(XdrvMailbox.data, "3"))) {
       Response_P(PSTR("{\"FishCalibration\":\"Busy\"}")); return true;
     }
   }
