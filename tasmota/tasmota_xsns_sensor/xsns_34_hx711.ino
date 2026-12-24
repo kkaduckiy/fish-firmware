@@ -830,7 +830,7 @@ static bool HxValidationReady() {
     HxStability.stable() && HxSignedGrams >= 348 && HxSignedGrams <= 352;
 }
 static void HxEndAction(FishHxEndurance::Action action, uint32_t now) {
-  if (action == FishHxEndurance::StartFault) { HxSnapshot.invalidate(); HxStability.reset(); HxFault.start(now); }
+  if (action == FishHxEndurance::StartFault) { HxSnapshot.invalidate(); HxStability.reset(); HxFault.start(now, true); }
   if (action == FishHxEndurance::ClearFault) { HxFault.clear(); }
 }
 #endif
@@ -840,6 +840,7 @@ bool Xsns34(uint32_t function) {
 
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
   if (FUNC_EVERY_100_MSECOND == function) {
+    HxFault.tick(millis());
     const auto snapshot = FishGetWeightSnapshot();
     const auto reason = FishHxValidation::range(snapshot, HxSignedGrams, uint32_t(Settings->weight_max) * 1000u);
     HxStability.update(reason == FishHxValidation::Ok, snapshot.sequence, HxSignedGrams);
@@ -850,11 +851,12 @@ bool Xsns34(uint32_t function) {
     const int32_t signedGrams = snapshot.available ? HxSignedGrams : 0;
     const auto reason = FishHxValidation::range(snapshot, signedGrams, maxGrams);
     const bool valid = reason == FishHxValidation::Ok;
-    HxStability.update(valid, snapshot.sequence, signedGrams);
+    auto stability = HxStability;
+    stability.update(valid, snapshot.sequence, signedGrams);
     Response_P(PSTR("{\"FishWeightValidation\":{\"Available\":%u,\"Valid\":%u,\"Reason\":%u,\"WeightGrams\":%d,\"TimestampMs\":%u,\"Sequence\":%u,\"AgeMs\":%u,\"RangeChecked\":%u,\"StabilityChecked\":%u,\"Stable\":%u,\"StableSamples\":%u,\"SpanGrams\":%u,\"SignedGrams\":%d,\"MaxGrams\":%u}}"),
       unsigned(snapshot.available), unsigned(valid), unsigned(reason), valid ? snapshot.weightGrams : 0,
       snapshot.timestampMs, snapshot.sequence, snapshot.ageMs,
-      unsigned(FishHxValidation::check(snapshot) == FishHxValidation::Ok && maxGrams && maxGrams <= INT32_MAX), unsigned(valid && HxStability.count() == 3), unsigned(valid && HxStability.stable()), unsigned(HxStability.count()), HxStability.span(), signedGrams, maxGrams);
+      unsigned(FishHxValidation::check(snapshot) == FishHxValidation::Ok && maxGrams && maxGrams <= INT32_MAX), unsigned(valid && stability.count() == 3), unsigned(valid && stability.stable()), unsigned(stability.count()), stability.span(), signedGrams, maxGrams);
     return true;
   }
   if (FUNC_EVERY_100_MSECOND == function && HxStats.phase == 1) {
