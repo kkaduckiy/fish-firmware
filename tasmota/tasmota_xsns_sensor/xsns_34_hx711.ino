@@ -417,8 +417,15 @@ static FishHxRuntime HxRuntime;
 static FishHxSnapshot HxSnapshot;
 #include "tasmota_xsns_sensor/fish_hx_stability.h"
 static FishHxStability HxStability;
+#include "tasmota_xsns_sensor/fish_hx_raw_snapshot.h"
+static FishHxRawSnapshot HxRaw;
+static FishHxCalibrationSession HxCalibration;
+static bool HxCalibrationSafe() { return !(TasmotaGlobal.power & 1u); }
+static FishHxCalibrationSession::Sample HxRawSample() {
+  return HxRaw.get(millis(), Hx && !Hx->calibrate_step && !Hx->tare_flg && !HxFault.blocked(millis()));
+}
 static int32_t HxSignedGrams = 0;
-void FishHxInvalidateSnapshot(void) { HxSnapshot.invalidate(); HxStability.reset(); Hx->sample_count = 0; }
+void FishHxInvalidateSnapshot(void) { HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate(); Hx->sample_count = 0; }
 FishWeightSnapshot FishGetWeightSnapshot(void) {
   const bool eligible = Hx && HxRuntime.fresh() && !Hx->calibrate_step && !Hx->tare_flg &&
     Settings->weight_calibration && Settings->weight_user_tare &&
@@ -533,7 +540,7 @@ void HxEvery100mSecond(void) {
       ++HxTimeoutCount;
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Runtime timeout; retry in 5s"));
       HxRuntime.begin(millis());
-      HxSnapshot.invalidate(); HxStability.reset();
+      HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate();
       HxStartup.finish(millis(), false);
       free(Hx);
       Hx = nullptr;
@@ -574,6 +581,10 @@ void HxEvery100mSecond(void) {
       sum_raw += Hx->reads[i];
     }
     Hx->raw_absolute = (sum_raw / (HX_SAMPLES -4)) * Settings->weight_precision;  // Uncalibrated value
+#endif
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+    if (!Hx->calibrate_step && !Hx->tare_flg) HxRaw.publish(millis(), Hx->raw_absolute, Settings->weight_precision);
+    else HxRaw.invalidate();
 #endif
     Hx->raw = Hx->raw_absolute / Hx->scale;          // grams
 
@@ -762,6 +773,9 @@ const char HTTP_FORM_HX711b[] PROGMEM =
 void HandleHxAction(void) {
   if (!HttpCheckPriviledgedAccess()) { return; }
 
+#if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
+  if (HxCalibration.active()) { HandleConfiguration(); return; }
+#endif
   AddLog(LOG_LEVEL_DEBUG, PSTR(D_LOG_HTTP D_CONFIGURE_HX711));
 
   char stemp1[32];
@@ -830,7 +844,7 @@ static bool HxValidationReady() {
     HxStability.stable() && HxSignedGrams >= 348 && HxSignedGrams <= 352;
 }
 static void HxEndAction(FishHxEndurance::Action action, uint32_t now) {
-  if (action == FishHxEndurance::StartFault) { HxSnapshot.invalidate(); HxStability.reset(); HxFault.start(now, true); }
+  if (action == FishHxEndurance::StartFault) { HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate(); HxFault.start(now, true); }
   if (action == FishHxEndurance::ClearFault) { HxFault.clear(); }
 }
 #endif
@@ -841,6 +855,7 @@ bool Xsns34(uint32_t function) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
   if (FUNC_EVERY_100_MSECOND == function) {
     HxFault.tick(millis());
+    HxCalibration.tick(millis(), HxRawSample().available, HxCalibrationSafe());
     const auto snapshot = FishGetWeightSnapshot();
     const auto reason = FishHxValidation::range(snapshot, HxSignedGrams, uint32_t(Settings->weight_max) * 1000u);
     HxStability.update(reason == FishHxValidation::Ok, snapshot.sequence, HxSignedGrams);
@@ -858,6 +873,43 @@ bool Xsns34(uint32_t function) {
       snapshot.timestampMs, snapshot.sequence, snapshot.ageMs,
       unsigned(FishHxValidation::check(snapshot) == FishHxValidation::Ok && maxGrams && maxGrams <= INT32_MAX), unsigned(valid && stability.count() == 3), unsigned(valid && stability.stable()), unsigned(stability.count()), stability.span(), signedGrams, maxGrams);
     return true;
+  }
+  if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index) {
+    const int cmd = XdrvMailbox.payload;
+    if (cmd >= 106 && cmd <= 111) {
+      const uint32_t now = millis();
+      const auto sample = HxRawSample();
+      const bool safe = HxCalibrationSafe();
+      HxCalibration.tick(now, sample.available, safe);
+      bool accepted = true;
+      if (cmd == 106) {
+        // Strict decimal grammar: command followed by one space/comma and mass.
+        const char *p = XdrvMailbox.data;
+        while (*p >= '0' && *p <= '9') ++p;
+        uint32_t mass = 0;
+        bool valid = (*p == ' ' || *p == ',');
+        if (valid) ++p;
+        valid = valid && *p >= '0' && *p <= '9';
+        while (valid && *p >= '0' && *p <= '9') {
+          if (mass > (UINT32_MAX - uint32_t(*p-'0')) / 10u) { valid = false; break; }
+          mass = mass*10u + uint32_t(*p++-'0');
+        }
+        accepted = valid && !*p && !HxEndurance.active() && HxStats.phase != 1 &&
+          HxCalibration.start(now, Settings->weight_precision, mass, Settings->weight_max, sample, safe);
+      } else if (cmd == 108 || cmd == 109) {
+        const auto expected = cmd == 108 ? FishHxCalibrationSession::Phase::WaitZero : FishHxCalibrationSession::Phase::WaitReference;
+        accepted = HxCalibration.phase() == expected && HxCalibration.capture(now, sample, safe);
+      } else if (cmd == 110) { accepted = HxCalibration.cancel(); }
+      FishHxCalibration::Candidate candidate{};
+      const bool ready = HxCalibration.candidate(candidate);
+      Response_P(PSTR("{\"FishCalibration\":{\"Accepted\":%u,\"Phase\":%u,\"Failure\":%u,\"Error\":%u,\"Available\":%u,\"Stable\":%u,\"Raw\":%d,\"Sequence\":%u,\"CandidateReady\":%u,\"Factor\":%u,\"Tare\":%d,\"Offset\":%d}}"),
+        unsigned(accepted), unsigned(HxCalibration.phase()), unsigned(HxCalibration.failure()), unsigned(HxCalibration.error()),
+        unsigned(sample.available), unsigned(sample.stable), sample.raw, sample.sequence, unsigned(ready), candidate.factor, candidate.tare, candidate.offset);
+      return true;
+    }
+    if (HxCalibration.active() && cmd != 90 && cmd != 96) {
+      Response_P(PSTR("{\"FishCalibration\":\"Busy\"}")); return true;
+    }
   }
   if (FUNC_EVERY_100_MSECOND == function && HxStats.phase == 1) {
     HxStats.tick(millis(), FishGetWeightSnapshot(), ESP.getFreeHeap());
@@ -927,7 +979,7 @@ bool Xsns34(uint32_t function) {
         Response_P(PSTR("{\"FishHxFault\":\"Rejected\"}"));
         return true;
       }
-      HxSnapshot.invalidate(); HxStability.reset();
+      HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate();
       HxFault.start(millis());
     } else if (XdrvMailbox.payload == 92) {
       HxFault.clear();
@@ -954,7 +1006,7 @@ bool Xsns34(uint32_t function) {
     if (HxStartup.poll(now, !HxFault.blocked(now) && digitalRead(Pin(GPIO_HX711_DAT)) == LOW)) {
       HxInit();
       HxStartup.finish(now, Hx != nullptr);
-      if (Hx) { ++HxInitCount; HxRuntime.begin(millis()); HxSnapshot.invalidate(); HxStability.reset(); }
+      if (Hx) { ++HxInitCount; HxRuntime.begin(millis()); HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate(); }
     } else if (was_waiting && !HxStartup.waiting()) {
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup timeout; retry in 5s"));
     }

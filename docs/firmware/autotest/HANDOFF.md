@@ -13,3 +13,5 @@ Stage05a: extend AT-008/016 with CAL-01–08 audit scenarios; do not duplicate I
 Stage05b: AT-016 host arithmetic evidence PASS; HIL and integration remain open. AT-008 unchanged.
 
 Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.
+
+Stage05d: diagnostic capture implementation; 16 HX host suites PASS, target build and HIL pending. AT-008/016 remain open; no commit, all blockers retained. docs.6.

@@ -11,3 +11,5 @@
 Stage05b host: checked candidate arithmetic and rejection without mutation PASS (C++11 UBSan). AT-016 remains open.
 
 Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.
+
+Stage05d: diagnostic capture implementation; 16 HX host suites PASS, target build and HIL pending. AT-008/016 remain open; no commit, all blockers retained. docs.6.

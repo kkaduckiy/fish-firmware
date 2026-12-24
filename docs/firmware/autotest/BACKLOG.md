@@ -210,3 +210,5 @@ AT-008: compare all confirmed calibration fields after cancel, timeout, HX711 lo
 Stage05b: AT-016 partial host evidence only; no status closure.
 
 Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.
+
+Stage05d: diagnostic capture implementation; 16 HX host suites PASS, target build and HIL pending. AT-008/016 remain open; no commit, all blockers retained. docs.6.

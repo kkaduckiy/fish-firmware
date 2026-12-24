@@ -30,3 +30,5 @@ Stage05a CAL-01–08 map to AT-008 (transaction/persistence) and AT-016 (validat
 Stage05b: AT-016 standalone host arithmetic PASS; command and HIL scenarios pending.
 
 Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.
+
+Stage05d: diagnostic capture implementation; 16 HX host suites PASS, target build and HIL pending. AT-008/016 remain open; no commit, all blockers retained. docs.6.
