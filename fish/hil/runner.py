@@ -1,0 +1,110 @@
+import argparse
+import getpass
+import json
+import os
+import time
+import urllib.request
+import urllib.parse
+import urllib.error
+from pathlib import Path
+from datetime import datetime, timezone
+
+READ = {'FishVersion','FishStatus','FishMemory','FishSafetyStatus','Sensor34 3','Sensor34 90','Sensor34 96','Sensor34 102','Sensor34 104','Status 10','Status 11','Power1','Power2'}
+
+class Client:
+    def __init__(self, host, password):
+        self.host = host
+        self.password = password
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    def command(self, cmd, auth=True):
+        if cmd not in READ | {'Sensor34 103','Sensor34 105'}:
+            raise ValueError('Command not allowed')
+        params = {'cmnd':cmd}
+        if auth:
+            params.update(user='admin', password=self.password)
+        try:
+            with self.opener.open('http://' + self.host + '/cm?' + urllib.parse.urlencode(params), timeout=10) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f'HTTP {e.code}: {cmd}') from None
+        except Exception:
+            raise RuntimeError(f'Transport or JSON failure: {cmd}') from None
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+def safety(read):
+    s = read('FishSafetyStatus')['FishSafetyStatus']
+    require(s['StopLatched'] is True and s['PhysicalActuation'] is False, 'Safety interlock')
+    require(read('Power1')['POWER1']=='OFF' and read('Power2')['POWER2']=='ON', 'Relay state')
+
+def weight(read):
+    w=read('Sensor34 102')['FishWeightValidation']
+    require(w['Available']==w['Valid']==w['Stable']==1 and w['StableSamples']==3 and 348<=w['WeightGrams']<=352 and w['SpanGrams']<=2, 'Weight baseline')
+
+def run(client, mode, read, interval=5, timeout=4200):
+    try:
+        client.command('FishVersion', auth=False)
+    except RuntimeError as e:
+        require(str(e)=='HTTP 401: FishVersion','Expected HTTP 401')
+    else:
+        raise RuntimeError('Unauthenticated access accepted')
+    baseline={c:read(c) for c in sorted(READ)}
+    require(baseline['FishVersion']['FishVersion'] in ('0.4.0','0.5.0'),'Unsupported version')
+    safety(read); weight(read)
+    initial=baseline['Sensor34 104']['FishWeightRegression']
+    require(initial['Phase'] in (0,4,5,6),'Existing regression active')
+    if mode=='smoke': return
+    owned=False
+    try:
+        owned=True
+        read('Sensor34 103')
+        deadline=time.monotonic()+timeout
+        last=0
+        while time.monotonic()<deadline:
+            r=read('Sensor34 104')['FishWeightRegression']
+            require(r['ValidationMode']==1 and r['Target']==100 and r['Error']==0,'Regression error or mode mismatch')
+            require(last<=r['Completed']<=100,'Cycle counter invalid')
+            last=r['Completed']
+            safety(read)
+            read('Sensor34 102'); read('Sensor34 90'); read('FishMemory')
+            status=read('Status 11')['StatusSTS']
+            require(status['UptimeSec']>=baseline['Status 11']['StatusSTS']['UptimeSec'],'Possible reboot')
+            print(f"{last}/100 phase={r['Phase']}",flush=True)
+            if r['Phase']==4:
+                owned=False
+                require(last==100 and r['MaxStableRecoveryMs']<=15000,'Acceptance failure')
+                weight(read)
+                require(read('Sensor34 3')==baseline['Sensor34 3'],'Calibration changed')
+                return
+            require(r['Phase'] in (1,2,3),'Unexpected regression phase')
+            time.sleep(interval)
+        raise RuntimeError('Regression timeout')
+    finally:
+        if owned:
+            try: read('Sensor34 105')
+            except Exception: print('Cancellation not confirmed; inspect device manually',flush=True)
+
+def main():
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression']); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); a=p.parse_args()
+    if a.mode=='regression' and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    password=os.environ.get('FISH_DEVICE_PASSWORD') or getpass.getpass('Tasmota password: ')
+    if not password: p.error('Password required')
+    c=Client(a.host,password)
+    out=Path(__file__).parent/'artifacts'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'); out.mkdir(parents=True)
+    def read(cmd):
+        data=c.command(cmd)
+        with (out/'events.jsonl').open('a',encoding='utf-8') as f: f.write(json.dumps({'time':datetime.now(timezone.utc).isoformat(),'command':cmd,'response':data})+'\n')
+        return data
+    result='PASS'; error=''
+    try: run(c,a.mode,read)
+    except KeyboardInterrupt: result='CANCELLED'
+    except Exception as e: result='FAIL'; error=str(e)
+    (out/'result.json').write_text(json.dumps({'result':result,'error':error},indent=2),encoding='utf-8')
+    import shutil
+    shutil.make_archive(str(out),'zip',out)
+    print(result,error,out)
+    return 0 if result=='PASS' else 1
+
+if __name__=='__main__': raise SystemExit(main())

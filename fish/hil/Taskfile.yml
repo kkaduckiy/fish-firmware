@@ -1,0 +1,8 @@
+version: '3'
+tasks:
+  smoke:
+    cmds:
+      - python runner.py smoke
+  regression:
+    cmds:
+      - python runner.py regression {{.CLI_ARGS}}
