@@ -46,3 +46,19 @@ def test_evidence(tmp_path, status):
     assert (out/"junit.xml").exists()
     assert len(list((out/"allure-results").glob("*-result.json"))) == 1
     assert out.with_suffix(".zip").exists()
+
+
+@pytest.mark.parametrize("grams,expected,accepted", [(0,0,True),(2,0,True),(3,0,False),(350,0,False),(348,350,True),(352,350,True),(0,350,False)])
+def test_weight_profiles(grams,expected,accepted):
+    w={'Available':1,'Valid':1,'Stable':1,'StableSamples':3,'WeightGrams':grams,'SpanGrams':0}
+    read=lambda _: {'FishWeightValidation':w}
+    if accepted:
+        weight(read, expected)
+    else:
+        with pytest.raises(RuntimeError): weight(read, expected)
+
+@pytest.mark.parametrize("field,value", [("Available",0),("Valid",0),("Stable",0),("StableSamples",2),("SpanGrams",3)])
+def test_empty_smoke_rejects_invalid(field,value):
+    w={'Available':1,'Valid':1,'Stable':1,'StableSamples':3,'WeightGrams':0,'SpanGrams':0}
+    w[field]=value
+    with pytest.raises(RuntimeError): weight(lambda _: {'FishWeightValidation':w},0)

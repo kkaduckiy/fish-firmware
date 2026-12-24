@@ -220,3 +220,7 @@ Stage05f / docs.8: Stage05e target boot and OpenSpec 13/13 confirmed by operator
 
 ## Autotest synchronization / docs.9
 AT-001/002/003/010 IMPLEMENTING. Source archive contains baseline HIL with .env; previous extended runner absent. Historical 04d-fix01 100/100 reported in prior review; not current build acceptance. New host run: 13 Python tests PASS; C++ boundary test UBSan PASS (251 delays, wrap, repeated reads, manual expiry). HIL current build NOT_RUN. Stress polling 250 ms pause, local lock, JUnit/Allure JSON and optional local build SHA-256 implemented. Exact phase/boundary coverage, serial raw logs, commit identity, cancellation verification and Allure rendering pending. All hardware blockers unchanged.
+
+
+## Autotest Stage 03 / docs.10
+Smoke empty platform (valid stable 0–2 g); regression retains 348–352 g. Host 25/25 PASS; empty-platform HIL NOT_RUN. Stage02 operator 13/13 PASS, Smoke PASS, long regression RUNNING; archive pending. AT-001/002/003/010 remain open. No hardware blockers changed. Apply after active regression completes. See STAGE03.md.

@@ -39,9 +39,9 @@ def safety(read):
     require(s['StopLatched'] is True and s['PhysicalActuation'] is False, 'Safety interlock')
     require(read('Power1')['POWER1']=='OFF' and read('Power2')['POWER2']=='ON', 'Relay state')
 
-def weight(read):
+def weight(read, expected_grams=350):
     w=read('Sensor34 102')['FishWeightValidation']
-    require(w['Available']==w['Valid']==w['Stable']==1 and w['StableSamples']==3 and 348<=w['WeightGrams']<=352 and w['SpanGrams']<=2, 'Weight baseline')
+    require(w['Available']==w['Valid']==w['Stable']==1 and w['StableSamples']==3 and abs(w['WeightGrams']-expected_grams)<=2 and w['SpanGrams']<=2, 'Weight baseline')
 
 def run(client, mode, read, interval=5, timeout=4200):
     try:
@@ -52,7 +52,7 @@ def run(client, mode, read, interval=5, timeout=4200):
         raise RuntimeError('Unauthenticated access accepted')
     baseline={c:read(c) for c in sorted(READ)}
     require(baseline['FishVersion']['FishVersion'] in ('0.4.0','0.5.0'),'Unsupported version')
-    safety(read); weight(read)
+    safety(read); weight(read, expected_grams=0 if mode=='smoke' else 350)
     initial=baseline['Sensor34 104']['FishWeightRegression']
     require(initial['Phase'] in (0,4,5,6),'Existing regression active')
     if mode=='smoke': return

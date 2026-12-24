@@ -37,3 +37,5 @@ Motor physically disconnected; 350 g reference; no parallel operators. Manual pa
 
 ## Autotest synchronization / docs.9
 AT-001/002/003/010 IMPLEMENTING. Source archive contains baseline HIL with .env; previous extended runner absent. Historical 04d-fix01 100/100 reported in prior review; not current build acceptance. New host run: 13 Python tests PASS; C++ boundary test UBSan PASS (251 delays, wrap, repeated reads, manual expiry). HIL current build NOT_RUN. Stress polling 250 ms pause, local lock, JUnit/Allure JSON and optional local build SHA-256 implemented. Exact phase/boundary coverage, serial raw logs, commit identity, cancellation verification and Allure rendering pending. All hardware blockers unchanged.
+
+Smoke: empty platform, stable 0–2 g. Regression: 350 g reference. Do not tare automatically.
