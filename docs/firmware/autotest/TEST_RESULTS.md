@@ -34,3 +34,6 @@ AT-004 RUNNING per operator; evidence pending. AT-005 IMPLEMENTING: read-only 24
 
 ## Autotest Stage 06 / docs.13
 AT-004 HIL PASS: artifacts(2).tar, 1658 samples, 0 unavailable, max age 1621 ms, min heap 12352 B. AT-005 Windows host 38/38 and smoke PASS; preflight rejected 351 g, 24h deferred; Task CLI forwarding unresolved. AT-008/016 IMPLEMENTING: read-only calibration checkpoints, host 44/44 PASS; restart/fault and physical range HIL pending. No hardware blockers closed.
+
+## Autotest Stage 06b / docs.14
+Stage06 Windows 44/44, smoke and 0/350 g checkpoints PASS (artifacts(3).tar). Seven calibration fields and build hash match. AT-008/016 IMPLEMENTING: offline comparator CAL-P01 host 53/53 PASS; existing load comparison PASS; restart/power/fault HIL NOT_RUN. AT-005 deferred; all hardware blockers unchanged. See STAGE06B.md.
