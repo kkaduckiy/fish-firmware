@@ -7,3 +7,5 @@
 - Stage04d-fix01: предоставленный host log сообщает PASS (251 задержка, wrap, repeated reads, 100 simulated cycles, range/stability/validation). Не перезапускались в этом этапе. Hardware smoke и полная регрессия не подтверждены.
 
 Новые прогоны: дата UTC, AT-ID, commit/build, fixture, результат, длительность, evidence path, причина FAIL/BLOCKED. Хранить raw logs отдельно.
+
+Stage05b host: checked candidate arithmetic and rejection without mutation PASS (C++11 UBSan). AT-016 remains open.

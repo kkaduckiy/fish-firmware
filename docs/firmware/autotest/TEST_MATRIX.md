@@ -26,3 +26,5 @@
 | 0.3.0 AUD-030 | AT-022 | Не подтверждена | PENDING |
 
 Stage05a CAL-01–08 map to AT-008 (transaction/persistence) and AT-016 (validation/capture). Evidence PENDING.
+
+Stage05b: AT-016 standalone host arithmetic PASS; command and HIL scenarios pending.

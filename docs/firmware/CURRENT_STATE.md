@@ -1,4 +1,4 @@
-# Current state — v0.5.0-docs.3
+# Current state — v0.5.0-docs.4
 2026-12-24. TTGO T12 ESP8266 v1.4, Tasmota 16.1.0, env fish-esp8266-ttgo-t12. Fish Enterprise 0.14.0. GPIO1 SCK, GPIO3 DAT, GPIO2 Relay_i1 (LED only), GPIO4 SCL, GPIO5 SDA, GPIO13 STOP, POWER2 OLED. Ref50 Cal400 Max20000 Tare−211; 350 г эталон. Не менять калибровку без необходимости.
 
 0.3.0/0.4.0 diagnostic baselines; production NO-GO. 0.5.0 Stage01–03c функциональные проверки пройдены; 03d D отложен; 04a–c функционально приняты; 04d FAIL 84/100; fix01 host PASS по имеющемуся отчёту, hardware не подтверждён. Stage04e документационный. Следующий Stage05 Calibration после короткой проверки fix01; полная регрессия AT-001/002 остаётся открытой. Не архивировать незакрытый OpenSpec.
@@ -6,3 +6,5 @@
 [Блокеры](BLOCKERS.md) · [Решения](DECISIONS.md) · [Roadmap](ROADMAP.md) · [Autotest](autotest/README.md).
 
 Stage05a static calibration audit completed; findings CAL-01–08 in openspec/changes/fw-0-5-0-hx711/stage05a-calibration-audit.md. Next 05b checked validation. No firmware change; hardware smoke 04d-fix01 remains pending.
+
+Stage05b: standalone checked calibration arithmetic implemented; host UBSan PASS. No runtime integration. Next 05c.
