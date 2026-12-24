@@ -17,7 +17,7 @@ class Client:
         self.password = password
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     def command(self, cmd, auth=True):
-        if cmd not in READ | {'Sensor34 103','Sensor34 105'}:
+        if cmd not in READ | {'Sensor34 103','Sensor34 105','Sensor34 98','Sensor34 99','Sensor34 101'}:
             raise ValueError('Command not allowed')
         params = {'cmnd':cmd}
         if auth:
@@ -43,7 +43,7 @@ def weight(read, expected_grams=350):
     w=read('Sensor34 102')['FishWeightValidation']
     require(w['Available']==w['Valid']==w['Stable']==1 and w['StableSamples']==3 and abs(w['WeightGrams']-expected_grams)<=2 and w['SpanGrams']<=2, 'Weight baseline')
 
-def run(client, mode, read, interval=5, timeout=4200):
+def run(client, mode, read, interval=5, timeout=4200, out=None):
     try:
         client.command('FishVersion', auth=False)
     except RuntimeError as e:
@@ -56,6 +56,9 @@ def run(client, mode, read, interval=5, timeout=4200):
     initial=baseline['Sensor34 104']['FishWeightRegression']
     require(initial['Phase'] in (0,4,5,6),'Existing regression active')
     if mode=='smoke': return
+    if mode=='stability':
+        from stability import run_stability
+        return run_stability(read, baseline, out, safety, weight)
     owned=False
     try:
         owned=True
@@ -105,8 +108,8 @@ def load_password(path):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); a=p.parse_args()
-    if a.mode=='regression' and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); a=p.parse_args()
+    if a.mode in ('regression','stability') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
     try:
         password=load_password(Path(__file__).resolve().parent / '.env')
     except (OSError, ValueError):
@@ -129,7 +132,7 @@ def main():
     started=time.monotonic()
     try:
         with device_lock(c.host):
-            run(c,a.mode,read,interval=0.25 if a.stress else 5)
+            run(c,a.mode,read,interval=0.25 if a.stress else 5, out=out)
     except KeyboardInterrupt: result='CANCELLED'
     except Exception as e: result='FAIL'; error=type(e).__name__ + ': ' + str(e).replace(password,'[REDACTED]')
     finish(out, result, error, a.mode, build_hash, time.monotonic()-started, a.stress)

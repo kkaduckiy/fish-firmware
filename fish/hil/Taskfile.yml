@@ -6,3 +6,6 @@ tasks:
   regression:
     cmds:
       - python runner.py regression {{.CLI_ARGS}}
+  stability:
+    cmds:
+      - python runner.py stability {{.CLI_ARGS}}

@@ -7,7 +7,7 @@
 | AT-001 | HX711: 100 циклов | 0.5.0/04d | P0 | HIL | BACKLOG |
 | AT-002 | Частые диагностические запросы | 0.5.0/04d-fix01 | P0 | HIL | BACKLOG |
 | AT-003 | Границы инъекции | 0.5.0/02c–04d | P0 | Host/HIL | BACKLOG |
-| AT-004 | Стабильность 30 мин | 0.5.0/03d | P1 | HIL | BACKLOG |
+| AT-004 | Стабильность 30 мин | 0.5.0/03d | P1 | HIL | IMPLEMENTING |
 | AT-005 | Heap soak 24 ч | 0.5.0; HW-09 | P1 | HIL | BACKLOG |
 | AT-006 | Restart во время RUNNING | 0.3.0/09; 0.4.0 | P0 | HIL | BACKLOG |
 | AT-007 | MQTT reconnect | 0.3.0/07; 0.8.0 | P1 | HIL | BACKLOG |
@@ -224,3 +224,6 @@ AT-001/002/003/010 IMPLEMENTING. Source archive contains baseline HIL with .env;
 
 ## Autotest Stage 03 / docs.10
 Smoke empty platform (valid stable 0–2 g); regression retains 348–352 g. Host 25/25 PASS; empty-platform HIL NOT_RUN. Stage02 operator 13/13 PASS, Smoke PASS, long regression RUNNING; archive pending. AT-001/002/003/010 remain open. No hardware blockers changed. Apply after active regression completes. See STAGE03.md.
+
+## Autotest Stage 04 / docs.11
+Operator Stage03: 25/25 host PASS, empty smoke PASS, stress regression 100/100 PASS (archive artifacts(1).tar, run 20261224T184213258663Z). AT-001/002 execution PASS; implementation acceptance remains open pending full evidence review. AT-003 host evidence and AT-010 partial evidence retained. AT-004 IMPLEMENTING: native Sensor34 101/98, cancellation 99, 30 minutes, zero unavailable, age <2000 ms, native min/max/mean/variance recorded; CSV and JSON evidence. Host 31/31 PASS; HIL NOT_RUN. All blockers unchanged.
