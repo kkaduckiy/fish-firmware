@@ -9,3 +9,6 @@ tasks:
   stability:
     cmds:
       - python runner.py stability {{.CLI_ARGS}}
+  soak:
+    cmds:
+      - python runner.py soak {{.CLI_ARGS}}

@@ -41,7 +41,7 @@ def finish(out, result, error, mode, build, duration, stress):
     allure.mkdir()
     uid = str(uuid.uuid4())
     attachments = []
-    for name in ("events.jsonl", "result.json", "stability.csv", "stability-summary.json"):
+    for name in ("events.jsonl", "result.json", "stability.csv", "stability-summary.json", "soak.csv", "soak-summary.json"):
         if (out/name).exists():
             target = uid+"-"+name
             shutil.copyfile(out/name, allure/target)

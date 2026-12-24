@@ -30,3 +30,6 @@ Smoke empty platform (valid stable 0–2 g); regression retains 348–352 g. Hos
 
 ## Autotest Stage 04 / docs.11
 Operator Stage03: 25/25 host PASS, empty smoke PASS, stress regression 100/100 PASS (archive artifacts(1).tar, run 20261224T184213258663Z). AT-001/002 execution PASS; implementation acceptance remains open pending full evidence review. AT-003 host evidence and AT-010 partial evidence retained. AT-004 IMPLEMENTING: native Sensor34 101/98, cancellation 99, 30 minutes, zero unavailable, age <2000 ms, native min/max/mean/variance recorded; CSV and JSON evidence. Host 31/31 PASS; HIL NOT_RUN. All blockers unchanged.
+
+## Autotest Stage 05 / docs.12
+AT-004 RUNNING per operator; evidence pending. AT-005 IMPLEMENTING: read-only 24h soak, 30s pause between polls, CSV/JSON/JUnit/Allure, uptime and safety checks. Host 38/38 PASS (virtual clock); HIL NOT_RUN. Trend metric first versus last decile median heap; threshold requires operator agreement before launch. No blockers closed.

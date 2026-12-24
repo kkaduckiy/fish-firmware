@@ -43,7 +43,7 @@ def weight(read, expected_grams=350):
     w=read('Sensor34 102')['FishWeightValidation']
     require(w['Available']==w['Valid']==w['Stable']==1 and w['StableSamples']==3 and abs(w['WeightGrams']-expected_grams)<=2 and w['SpanGrams']<=2, 'Weight baseline')
 
-def run(client, mode, read, interval=5, timeout=4200, out=None):
+def run(client, mode, read, interval=5, timeout=4200, out=None, max_drop=None):
     try:
         client.command('FishVersion', auth=False)
     except RuntimeError as e:
@@ -52,10 +52,13 @@ def run(client, mode, read, interval=5, timeout=4200, out=None):
         raise RuntimeError('Unauthenticated access accepted')
     baseline={c:read(c) for c in sorted(READ)}
     require(baseline['FishVersion']['FishVersion'] in ('0.4.0','0.5.0'),'Unsupported version')
-    safety(read); weight(read, expected_grams=0 if mode=='smoke' else 350)
+    safety(read); weight(read, expected_grams=0 if mode in ('smoke','soak') else 350)
     initial=baseline['Sensor34 104']['FishWeightRegression']
     require(initial['Phase'] in (0,4,5,6),'Existing regression active')
     if mode=='smoke': return
+    if mode=='soak':
+        from soak import run_soak
+        return run_soak(read, baseline, out, safety, weight, max_drop=max_drop)
     if mode=='stability':
         from stability import run_stability
         return run_stability(read, baseline, out, safety, weight)
@@ -108,8 +111,10 @@ def load_password(path):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); a=p.parse_args()
-    if a.mode in ('regression','stability') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); a=p.parse_args()
+    if a.max_drop_bytes is not None and (a.mode!='soak' or a.max_drop_bytes<0): p.error('Invalid soak threshold')
+    if a.mode in ('regression','stability','soak') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    if a.mode=='soak' and (a.max_drop_bytes is None or a.build is None): p.error('Soak requires agreed --max-drop-bytes and --build')
     try:
         password=load_password(Path(__file__).resolve().parent / '.env')
     except (OSError, ValueError):
@@ -132,7 +137,7 @@ def main():
     started=time.monotonic()
     try:
         with device_lock(c.host):
-            run(c,a.mode,read,interval=0.25 if a.stress else 5, out=out)
+            run(c,a.mode,read,interval=0.25 if a.stress else 5, out=out, max_drop=a.max_drop_bytes)
     except KeyboardInterrupt: result='CANCELLED'
     except Exception as e: result='FAIL'; error=type(e).__name__ + ': ' + str(e).replace(password,'[REDACTED]')
     finish(out, result, error, a.mode, build_hash, time.monotonic()-started, a.stress)
