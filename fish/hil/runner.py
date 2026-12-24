@@ -1,7 +1,5 @@
 import argparse
-import getpass
 import json
-import os
 import time
 import urllib.request
 import urllib.parse
@@ -86,11 +84,29 @@ def run(client, mode, read, interval=5, timeout=4200):
             try: read('Sensor34 105')
             except Exception: print('Cancellation not confirmed; inspect device manually',flush=True)
 
+def load_password(path):
+    # Literal KEY=value format; no interpolation or shell execution.
+    values = {}
+    for line in path.read_text(encoding='utf-8-sig').splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        key, sep, value = line.partition('=')
+        if not sep or key.strip() != 'FISH_DEVICE_PASSWORD' or key.strip() in values:
+            raise ValueError('Invalid .env configuration')
+        values[key.strip()] = value
+    password = values.get('FISH_DEVICE_PASSWORD', '')
+    if not password.strip() or password == 'CHANGE_ME':
+        raise ValueError('Configure FISH_DEVICE_PASSWORD in .env')
+    return password
+
+
 def main():
     p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression']); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); a=p.parse_args()
     if a.mode=='regression' and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
-    password=os.environ.get('FISH_DEVICE_PASSWORD') or getpass.getpass('Tasmota password: ')
-    if not password: p.error('Password required')
+    try:
+        password=load_password(Path(__file__).resolve().parent / '.env')
+    except (OSError, ValueError):
+        p.error('Create fish/hil/.env with FISH_DEVICE_PASSWORD; see .env.example')
     c=Client(a.host,password)
     out=Path(__file__).parent/'artifacts'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'); out.mkdir(parents=True)
     def read(cmd):

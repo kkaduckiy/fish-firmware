@@ -15,3 +15,15 @@ def test_weight():
     weight(lambda _: {'FishWeightValidation':w})
     w['WeightGrams']=0
     with pytest.raises(RuntimeError): weight(lambda _: {'FishWeightValidation':w})
+
+from runner import load_password
+
+def test_env_literal(tmp_path):
+    p=tmp_path/'.env'
+    p.write_text('# comment\nFISH_DEVICE_PASSWORD=a=b#c\n')
+    assert load_password(p)=='a=b#c'
+
+@pytest.mark.parametrize('value', ['', 'FISH_DEVICE_PASSWORD=CHANGE_ME', 'FISH_DEVICE_PASSWORD= ', 'BAD=x', 'FISH_DEVICE_PASSWORD=a\nFISH_DEVICE_PASSWORD=b'])
+def test_env_invalid(tmp_path,value):
+    p=tmp_path/'.env'; p.write_text(value)
+    with pytest.raises(ValueError): load_password(p)
