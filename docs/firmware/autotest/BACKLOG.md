@@ -203,3 +203,6 @@ Evidence: версия прошивки, commit, конфигурация сте
 Критерии/план: CoreIntegrated, durable receipts/journal/auth/persistence; критерии соответствующих релизов; независимый cutoff отдельно.
 
 Evidence: версия прошивки, commit, конфигурация стенда, журнал и результат. Неопределённые пороги согласовать до запуска приёмки.
+
+## Stage05a additions (existing IDs)
+AT-008: compare all confirmed calibration fields after cancel, timeout, HX711 loss and restart; verify no partial commit. AT-016: malformed arguments, zero/negative factor, overflow, signed raw baseline, fixed-zero tare semantics, raw stability and reference bounds. Host cases plus HIL where physical evidence is required. Status unchanged.

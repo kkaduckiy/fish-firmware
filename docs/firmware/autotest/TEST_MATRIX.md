@@ -24,3 +24,5 @@
 | 0.4.0/04 | AT-020 | Не подтверждена | PENDING |
 | HW-05 | AT-021 | Не подтверждена | PENDING |
 | 0.3.0 AUD-030 | AT-022 | Не подтверждена | PENDING |
+
+Stage05a CAL-01–08 map to AT-008 (transaction/persistence) and AT-016 (validation/capture). Evidence PENDING.

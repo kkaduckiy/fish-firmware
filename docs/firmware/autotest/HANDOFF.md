@@ -7,3 +7,5 @@
 flowchart LR
  F[Firmware] --> B[Backlog in Git] --> A[Autotest] --> E[Evidence] --> F
 ```
+
+Stage05a: extend AT-008/016 with CAL-01–08 audit scenarios; do not duplicate IDs. No new test execution.
