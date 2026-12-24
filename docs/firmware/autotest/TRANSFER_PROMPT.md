@@ -1,0 +1,2 @@
+# Задание для Firmware [autotest]
+Изучи актуальный пакет docs. Сверь commit и firmware build. Реализуй runner для AT-001/002/003/010, сначала безопасный read-only transport, затем управляемый запуск/отмена с эксклюзивным доступом. Сохрани telemetry-only ACL. Не подключай мотор. Ручное участие ≤15 минут. Предоставь patch, инструкцию, host tests, JSON/JUnit/Allure и обновления BACKLOG/TEST_MATRIX/TEST_RESULTS/HANDOFF. Не утверждай PASS без реального evidence. Все остальные AT-ID сохранить.

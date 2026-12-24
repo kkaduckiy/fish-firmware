@@ -1,0 +1,9 @@
+# Результаты
+Исторические результаты, не приёмка текущей сборки:
+- 0.3.0 Stage09: 100/100 virtual; restart during RUNNING не доказан.
+- 0.5.0 Stage02d: 100/100 HX711 endurance.
+- Stage03d: 30 мин, 1759 измерений, 350 г, unavailable=0; физический переход D отложен.
+- Stage04d: FAIL 84/100, Error=3. Причина не доказана.
+- Stage04d-fix01: предоставленный host log сообщает PASS (251 задержка, wrap, repeated reads, 100 simulated cycles, range/stability/validation). Не перезапускались в этом этапе. Hardware smoke и полная регрессия не подтверждены.
+
+Новые прогоны: дата UTC, AT-ID, commit/build, fixture, результат, длительность, evidence path, причина FAIL/BLOCKED. Хранить raw logs отдельно.

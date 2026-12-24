@@ -1,0 +1,9 @@
+# Handoff — 2026-12-24 / v0.5.0-docs.2
+От Firmware к Firmware [autotest]. Принять AT-001–022 из BACKLOG.md. Начать с AT-001/002/003/010. Сначала сверить исходники и версию прошивки, затем реализовать runner. Не считать наличие карточки реализацией.
+
+Вход: актуальный Git commit, build hash, BACKLOG, TEST_MATRIX, CURRENT_STATE, BLOCKERS. Выход: patch, результаты, ссылки на evidence, обновлённая матрица. При конфликте версий остановиться и согласовать merge; не перезаписывать чужие статусы.
+
+```mermaid
+flowchart LR
+ F[Firmware] --> B[Backlog in Git] --> A[Autotest] --> E[Evidence] --> F
+```
