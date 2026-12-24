@@ -208,3 +208,5 @@ Evidence: версия прошивки, commit, конфигурация сте
 AT-008: compare all confirmed calibration fields after cancel, timeout, HX711 loss and restart; verify no partial commit. AT-016: malformed arguments, zero/negative factor, overflow, signed raw baseline, fixed-zero tare semantics, raw stability and reference bounds. Host cases plus HIL where physical evidence is required. Status unchanged.
 
 Stage05b: AT-016 partial host evidence only; no status closure.
+
+Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.

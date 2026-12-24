@@ -11,3 +11,5 @@ flowchart LR
 Stage05a: extend AT-008/016 with CAL-01–08 audit scenarios; do not duplicate IDs. No new test execution.
 
 Stage05b: AT-016 host arithmetic evidence PASS; HIL and integration remain open. AT-008 unchanged.
+
+Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.

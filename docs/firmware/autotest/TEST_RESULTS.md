@@ -9,3 +9,5 @@
 Новые прогоны: дата UTC, AT-ID, commit/build, fixture, результат, длительность, evidence path, причина FAIL/BLOCKED. Хранить raw logs отдельно.
 
 Stage05b host: checked candidate arithmetic and rejection without mutation PASS (C++11 UBSan). AT-016 remains open.
+
+Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.

@@ -28,3 +28,5 @@
 Stage05a CAL-01–08 map to AT-008 (transaction/persistence) and AT-016 (validation/capture). Evidence PENDING.
 
 Stage05b: AT-016 standalone host arithmetic PASS; command and HIL scenarios pending.
+
+Stage05c: standalone session host UBSan PASS; AT-008/016 partial evidence only. Driver integration, persistence and HIL pending. Next 05d. All blockers retained.
