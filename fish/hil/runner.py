@@ -1,4 +1,6 @@
 import argparse
+import ipaddress
+from evidence import device_lock, finish, NoRedirect
 import json
 import time
 import urllib.request
@@ -11,9 +13,9 @@ READ = {'FishVersion','FishStatus','FishMemory','FishSafetyStatus','Sensor34 3',
 
 class Client:
     def __init__(self, host, password):
-        self.host = host
+        self.host = str(ipaddress.IPv4Address(host))
         self.password = password
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     def command(self, cmd, auth=True):
         if cmd not in READ | {'Sensor34 103','Sensor34 105'}:
             raise ValueError('Command not allowed')
@@ -60,6 +62,7 @@ def run(client, mode, read, interval=5, timeout=4200):
         read('Sensor34 103')
         deadline=time.monotonic()+timeout
         last=0
+        last_uptime=baseline['Status 11']['StatusSTS']['UptimeSec']
         while time.monotonic()<deadline:
             r=read('Sensor34 104')['FishWeightRegression']
             require(r['ValidationMode']==1 and r['Target']==100 and r['Error']==0,'Regression error or mode mismatch')
@@ -68,7 +71,8 @@ def run(client, mode, read, interval=5, timeout=4200):
             safety(read)
             read('Sensor34 102'); read('Sensor34 90'); read('FishMemory')
             status=read('Status 11')['StatusSTS']
-            require(status['UptimeSec']>=baseline['Status 11']['StatusSTS']['UptimeSec'],'Possible reboot')
+            require(status['UptimeSec']>=last_uptime,'Possible reboot')
+            last_uptime=status['UptimeSec']
             print(f"{last}/100 phase={r['Phase']}",flush=True)
             if r['Phase']==4:
                 owned=False
@@ -101,25 +105,34 @@ def load_password(path):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression']); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); a=p.parse_args()
     if a.mode=='regression' and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
     try:
         password=load_password(Path(__file__).resolve().parent / '.env')
     except (OSError, ValueError):
         p.error('Create fish/hil/.env with FISH_DEVICE_PASSWORD; see .env.example')
+    try:
+        build_hash=__import__("hashlib").sha256(a.build.read_bytes()).hexdigest() if a.build else None
+    except OSError:
+        p.error("Build file not readable")
     c=Client(a.host,password)
     out=Path(__file__).parent/'artifacts'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'); out.mkdir(parents=True)
     def read(cmd):
-        data=c.command(cmd)
+        try:
+            data=c.command(cmd)
+        except Exception:
+            with (out/'events.jsonl').open('a',encoding='utf-8') as f: f.write(json.dumps({'time':datetime.now(timezone.utc).isoformat(),'command':cmd,'error':'request failed'})+'\n')
+            raise
         with (out/'events.jsonl').open('a',encoding='utf-8') as f: f.write(json.dumps({'time':datetime.now(timezone.utc).isoformat(),'command':cmd,'response':data})+'\n')
         return data
     result='PASS'; error=''
-    try: run(c,a.mode,read)
+    started=time.monotonic()
+    try:
+        with device_lock(c.host):
+            run(c,a.mode,read,interval=0.25 if a.stress else 5)
     except KeyboardInterrupt: result='CANCELLED'
-    except Exception as e: result='FAIL'; error=str(e)
-    (out/'result.json').write_text(json.dumps({'result':result,'error':error},indent=2),encoding='utf-8')
-    import shutil
-    shutil.make_archive(str(out),'zip',out)
+    except Exception as e: result='FAIL'; error=type(e).__name__ + ': ' + str(e).replace(password,'[REDACTED]')
+    finish(out, result, error, a.mode, build_hash, time.monotonic()-started, a.stress)
     print(result,error,out)
     return 0 if result=='PASS' else 1
 

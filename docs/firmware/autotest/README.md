@@ -1,2 +1,6 @@
 # Autotest
-Начать с [HANDOFF](HANDOFF.md), [BACKLOG](BACKLOG.md), [TEST_STRATEGY](TEST_STRATEGY.md). Runner пока не поставляется. [Матрица](TEST_MATRIX.md), [результаты](TEST_RESULTS.md).
+Начать с [HANDOFF](HANDOFF.md), [BACKLOG](BACKLOG.md), [TEST_STRATEGY](TEST_STRATEGY.md). Runner: fish/hil/runner.py. [Матрица](TEST_MATRIX.md), [результаты](TEST_RESULTS.md).
+
+
+## Autotest synchronization / docs.9
+AT-001/002/003/010 IMPLEMENTING. Source archive contains baseline HIL with .env; previous extended runner absent. Historical 04d-fix01 100/100 reported in prior review; not current build acceptance. New host run: 13 Python tests PASS; C++ boundary test UBSan PASS (251 delays, wrap, repeated reads, manual expiry). HIL current build NOT_RUN. Stress polling 250 ms pause, local lock, JUnit/Allure JSON and optional local build SHA-256 implemented. Exact phase/boundary coverage, serial raw logs, commit identity, cancellation verification and Allure rendering pending. All hardware blockers unchanged.

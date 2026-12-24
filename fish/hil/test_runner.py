@@ -27,3 +27,22 @@ def test_env_literal(tmp_path):
 def test_env_invalid(tmp_path,value):
     p=tmp_path/'.env'; p.write_text(value)
     with pytest.raises(ValueError): load_password(p)
+
+from evidence import device_lock, finish
+import json
+
+def test_lock():
+    with device_lock("unit-test"):
+        with pytest.raises(RuntimeError):
+            with device_lock("unit-test"):
+                pass
+
+@pytest.mark.parametrize("status", ["PASS", "FAIL", "CANCELLED"])
+def test_evidence(tmp_path, status):
+    out = tmp_path / "run"
+    out.mkdir()
+    finish(out, status, "", "regression", None, 1, True)
+    assert json.loads((out/"result.json").read_text())["result"] == status
+    assert (out/"junit.xml").exists()
+    assert len(list((out/"allure-results").glob("*-result.json"))) == 1
+    assert out.with_suffix(".zip").exists()
