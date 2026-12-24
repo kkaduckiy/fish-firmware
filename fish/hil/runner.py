@@ -17,7 +17,7 @@ class Client:
         self.password = password
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     def command(self, cmd, auth=True):
-        if cmd not in READ | {'Sensor34 103','Sensor34 105','Sensor34 98','Sensor34 99','Sensor34 101','Sensor34 107'}:
+        if cmd not in READ | {'Sensor34 103','Sensor34 105','Sensor34 98','Sensor34 99','Sensor34 101','Sensor34 107','Sensor34 91'}:
             raise ValueError('Command not allowed')
         params = {'cmnd':cmd}
         if auth:
@@ -59,6 +59,9 @@ def run(client, mode, read, interval=5, timeout=4200, out=None, max_drop=None, e
     if mode=='calibration':
         from calibration import checkpoint
         return checkpoint(read, baseline, out, safety, weight, expected)
+    if mode=='fault-recovery':
+        from fault_recovery import run_fault
+        return run_fault(read, baseline, out, safety, weight)
     if mode=='soak':
         from soak import run_soak
         return run_soak(read, baseline, out, safety, weight, max_drop=max_drop)
@@ -114,9 +117,10 @@ def load_password(path):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=0); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration','fault-recovery']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=0); a=p.parse_args()
     if a.max_drop_bytes is not None and (a.mode!='soak' or a.max_drop_bytes<0): p.error('Invalid soak threshold')
-    if a.mode in ('regression','stability','soak','calibration') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    if a.mode in ('regression','stability','soak','calibration','fault-recovery') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    if a.mode=='fault-recovery' and a.build is None: p.error('Fault recovery requires --build')
     if a.mode=='soak' and (a.max_drop_bytes is None or a.build is None): p.error('Soak requires agreed --max-drop-bytes and --build')
     try:
         password=load_password(Path(__file__).resolve().parent / '.env')

@@ -43,6 +43,15 @@ def verify(before, after, scenario):
 
 
 def main():
+    import sys
+    if len(sys.argv)==3 and sys.argv[1]=='--list':
+        for path in sorted(Path(sys.argv[2]).glob('*/calibration-checkpoint.json')):
+            try:
+                point, digest = load_run(path.parent)
+                print(path.parent.name, point['expected_grams'], point['uptime'], point['version'])
+            except (OSError, ValueError, KeyError, TypeError) as e:
+                print(path.parent.name, 'INVALID:', e)
+        return 0
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('before',type=Path); p.add_argument('after',type=Path)
     p.add_argument('--scenario',choices=['load','restart'],required=True)
@@ -52,8 +61,12 @@ def main():
         report=verify(a.before,a.after,a.scenario)
     except (OSError,ValueError,RuntimeError,KeyError,TypeError) as e:
         report=dict(result='FAIL',scenario=a.scenario,error=str(e))
-    with a.output.open('x',encoding='utf-8') as f:
-        json.dump(report,f,indent=2)
+    try:
+        with a.output.open('x',encoding='utf-8') as f:
+            json.dump(report,f,indent=2)
+    except FileExistsError:
+        print('Output already exists; choose a unique path:', a.output)
+        return 1
     print(report['result'],a.output)
     return int(report['result']!='PASS')
 
