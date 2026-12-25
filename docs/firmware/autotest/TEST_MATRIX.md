@@ -60,3 +60,6 @@ Stage06 Windows 44/44, smoke and 0/350 g checkpoints PASS (artifacts(3).tar). Se
 
 ## Stage 06c — docs.15
 CAL-P02 restart comparison PASS (operator JSON: uptime 14009 -> 33, all seven fields unchanged, SHA-256 8c56a29854c9a3ab58381a2f4bf83a33cc31fe54a7686a6db22e6b870d213d10). Raw events not audited. CAL-P04/P05 implementation: single native 20s diagnostic injection, host tests 59 PASS, HIL NOT_RUN. AT-008/016 remain partial; AT-005 deferred; all hardware blockers unchanged.
+
+## Stage 06d — docs.16
+Stage06c Windows host 59/59, smoke and fault-recovery PASS (operator log and artifacts(4).tar). CAL-P04/P05 software injection PASS. CAL-P03 implementation: operator-attested power cycle, offline probe, recovery, calibration comparison; host 66/66 PASS, HIL NOT_RUN. AT-008/016 partial; AT-005 deferred; all hardware blockers unchanged. See STAGE06D.md.
