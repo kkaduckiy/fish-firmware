@@ -70,3 +70,6 @@ CAL-P03 Power Cycle PASS по консольному выводу операто
 
 ## Stage 07b (docs.18)
 AT-019/020: native host regression 100 virtual operations, cancellation and concurrent start: PASS; pytest 87 passed. HIL NOT_RUN; Stage 07a HIL evidence pending. AT-005 deferred; hardware blockers unchanged.
+
+### Stage 07b.1
+Stage 07a Windows 86 PASS, smoke and guards HIL PASS (console); Stage 07b WSL 87 PASS. AT-019/020 virtual HIL implementation host 93 PASS; device NOT_RUN. AT-005 deferred; all blockers unchanged. See STAGE07B1.md.
