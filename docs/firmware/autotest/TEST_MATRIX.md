@@ -66,3 +66,7 @@ Stage06c Windows host 59/59, smoke and fault-recovery PASS (operator log and art
 
 ## Stage 07a
 CAL-P03 Power Cycle PASS по консольному выводу оператора; архив не проверен. Smoke default 350 g; explicit 0 supported. AT-020 locked virtual start rejection implemented; HIL NOT_RUN; AT-006/019 remain open. Host 86/86 PASS. AT-005 deferred; all hardware blockers retained.
+
+
+## Stage 07b (docs.18)
+AT-019/020: native host regression 100 virtual operations, cancellation and concurrent start: PASS; pytest 87 passed. HIL NOT_RUN; Stage 07a HIL evidence pending. AT-005 deferred; hardware blockers unchanged.
