@@ -57,6 +57,10 @@ def run(client, mode, read, interval=5, timeout=4200, out=None, max_drop=None, e
         require(str(e)=='HTTP 401: FishVersion','Expected HTTP 401')
     else:
         raise RuntimeError('Unauthenticated access accepted')
+    if mode=='network-baseline':
+        require(read('FishVersion')['FishVersion'] in ('0.4.0','0.5.0'),'Unsupported version')
+        from network_baseline import run_network
+        return run_network(read, out, safety)
     baseline={c:read(c) for c in sorted(READ)}
     require(baseline['FishVersion']['FishVersion'] in ('0.4.0','0.5.0'),'Unsupported version')
     expected = resolve_weight(mode, expected)
@@ -137,7 +141,8 @@ def load_password(path):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards','virtual-hil','restart-during-running']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=None); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards','virtual-hil','restart-during-running','network-baseline']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=None); a=p.parse_args()
+    if a.mode=='network-baseline' and a.build is None: p.error('Network baseline requires --build')
     if a.expected_grams is not None and a.mode not in ('smoke','calibration','power-cycle'): p.error('Weight override not supported for mode')
     if a.mode in ('lifecycle-guards','virtual-hil','restart-during-running') and a.build is None: p.error('Lifecycle guards require --build')
     if a.max_drop_bytes is not None and (a.mode!='soak' or a.max_drop_bytes<0): p.error('Invalid soak threshold')
@@ -160,7 +165,11 @@ def main():
         except Exception:
             with (out/'events.jsonl').open('a',encoding='utf-8') as f: f.write(json.dumps({'time':datetime.now(timezone.utc).isoformat(),'command':cmd,'error':'request failed'})+'\n')
             raise
-        with (out/'events.jsonl').open('a',encoding='utf-8') as f: f.write(json.dumps({'time':datetime.now(timezone.utc).isoformat(),'command':cmd,'response':data})+'\n')
+        logged=data
+        if a.mode=='network-baseline' and cmd=='Status 11':
+            from network_baseline import project_status
+            logged=project_status(data)
+        with (out/'events.jsonl').open('a',encoding='utf-8') as f: f.write(json.dumps({'time':datetime.now(timezone.utc).isoformat(),'command':cmd,'response':logged})+'\n')
         return data
     result='PASS'; error=''
     started=time.monotonic()
