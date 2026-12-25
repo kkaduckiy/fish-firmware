@@ -17,7 +17,7 @@ class Client:
         self.password = password
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     def command(self, cmd, auth=True):
-        if cmd not in READ | {'Sensor34 103','Sensor34 105','Sensor34 98','Sensor34 99','Sensor34 101','Sensor34 107','Sensor34 91'}:
+        if cmd not in READ | {'Sensor34 103','Sensor34 105','Sensor34 98','Sensor34 99','Sensor34 101','Sensor34 107','Sensor34 91','FishTestStart','FishRegressionStart','FishEmergencyStop','FishRegressionStatus'}:
             raise ValueError('Command not allowed')
         params = {'cmnd':cmd}
         if auth:
@@ -43,7 +43,14 @@ def weight(read, expected_grams=350):
     w=read('Sensor34 102')['FishWeightValidation']
     require(w['Available']==w['Valid']==w['Stable']==1 and w['StableSamples']==3 and abs(w['WeightGrams']-expected_grams)<=2 and w['SpanGrams']<=2, f'Weight baseline: expected {expected_grams} +/- 2 g; actual {w}')
 
-def run(client, mode, read, interval=5, timeout=4200, out=None, max_drop=None, expected=0):
+def resolve_weight(mode, expected=None):
+    if expected is not None:
+        if mode not in ('smoke','calibration','power-cycle'):
+            raise ValueError('Weight override not supported for mode')
+        return expected
+    return 0 if mode in ('calibration','power-cycle','soak') else 350
+
+def run(client, mode, read, interval=5, timeout=4200, out=None, max_drop=None, expected=None):
     try:
         client.command('FishVersion', auth=False)
     except RuntimeError as e:
@@ -52,10 +59,14 @@ def run(client, mode, read, interval=5, timeout=4200, out=None, max_drop=None, e
         raise RuntimeError('Unauthenticated access accepted')
     baseline={c:read(c) for c in sorted(READ)}
     require(baseline['FishVersion']['FishVersion'] in ('0.4.0','0.5.0'),'Unsupported version')
-    safety(read); weight(read, expected_grams=expected if mode in ('calibration','power-cycle') else (0 if mode in ('smoke','soak') else 350))
+    expected = resolve_weight(mode, expected)
+    safety(read); weight(read, expected_grams=expected)
     initial=baseline['Sensor34 104']['FishWeightRegression']
     require(initial['Phase'] in (0,4,5,6),'Existing regression active')
     if mode=='smoke': return
+    if mode=='lifecycle-guards':
+        from lifecycle import run_guards
+        return run_guards(read, out, safety)
     if mode=='calibration':
         from calibration import checkpoint
         return checkpoint(read, baseline, out, safety, weight, expected)
@@ -120,9 +131,11 @@ def load_password(path):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration','fault-recovery','power-cycle']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=0); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=None); a=p.parse_args()
+    if a.expected_grams is not None and a.mode not in ('smoke','calibration','power-cycle'): p.error('Weight override not supported for mode')
+    if a.mode=='lifecycle-guards' and a.build is None: p.error('Lifecycle guards require --build')
     if a.max_drop_bytes is not None and (a.mode!='soak' or a.max_drop_bytes<0): p.error('Invalid soak threshold')
-    if a.mode in ('regression','stability','soak','calibration','fault-recovery','power-cycle') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    if a.mode in ('regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
     if a.mode in ('fault-recovery','power-cycle') and a.build is None: p.error('Fault recovery requires --build')
     if a.mode=='soak' and (a.max_drop_bytes is None or a.build is None): p.error('Soak requires agreed --max-drop-bytes and --build')
     try:

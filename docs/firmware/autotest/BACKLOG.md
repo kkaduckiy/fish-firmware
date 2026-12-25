@@ -243,3 +243,6 @@ CAL-P02 restart comparison PASS (operator JSON: uptime 14009 -> 33, all seven fi
 
 ## Stage 06d — docs.16
 Stage06c Windows host 59/59, smoke and fault-recovery PASS (operator log and artifacts(4).tar). CAL-P04/P05 software injection PASS. CAL-P03 implementation: operator-attested power cycle, offline probe, recovery, calibration comparison; host 66/66 PASS, HIL NOT_RUN. AT-008/016 partial; AT-005 deferred; all hardware blockers unchanged. See STAGE06D.md.
+
+## Stage 07a
+CAL-P03 Power Cycle PASS по консольному выводу оператора; архив не проверен. Smoke default 350 g; explicit 0 supported. AT-020 locked virtual start rejection implemented; HIL NOT_RUN; AT-006/019 remain open. Host 86/86 PASS. AT-005 deferred; all hardware blockers retained.

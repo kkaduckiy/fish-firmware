@@ -41,3 +41,5 @@ AT-001/002/003/010 IMPLEMENTING. Source archive contains baseline HIL with .env;
 Smoke: empty platform, stable 0–2 g. Regression: 350 g reference. Do not tare automatically.
 
 AT-004: see docs/firmware/autotest/STAGE04.md. Run task stability -- --confirm-disconnected with 350 g and motor disconnected.
+
+Stage 07a: task smoke uses 350 g. Empty platform: python runner.py smoke --expected-grams 0. Locked guards: python runner.py lifecycle-guards --confirm-disconnected --build ../../.pio/build/fish-esp8266-ttgo-t12/firmware.bin
