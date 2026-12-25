@@ -54,3 +54,6 @@ AT-019/020: native host regression 100 virtual operations, cancellation and conc
 
 ### Stage 07b.1
 Stage 07a Windows 86 PASS, smoke and guards HIL PASS (console); Stage 07b WSL 87 PASS. AT-019/020 virtual HIL implementation host 93 PASS; device NOT_RUN. AT-005 deferred; all blockers unchanged. See STAGE07B1.md.
+
+## Stage 07c
+AT-006 restart-during-running: implemented, host tests PASS (101), HIL NOT_RUN. See STAGE07C.md. Stage 07b.1 PASS; two prior FAIL attempts retained as operator-reported procedural errors. AT-005 deferred; hardware blockers unchanged.

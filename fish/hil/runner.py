@@ -64,6 +64,9 @@ def run(client, mode, read, interval=5, timeout=4200, out=None, max_drop=None, e
     initial=baseline['Sensor34 104']['FishWeightRegression']
     require(initial['Phase'] in (0,4,5,6),'Existing regression active')
     if mode=='smoke': return
+    if mode=='restart-during-running':
+        from restart_recovery import run_restart
+        return run_restart(read, baseline, out, safety, weight)
     if mode=='virtual-hil':
         from virtual_hil import run_virtual
         return run_virtual(read, baseline, out, safety, weight)
@@ -134,11 +137,11 @@ def load_password(path):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards','virtual-hil']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=None); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('mode',choices=['smoke','regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards','virtual-hil','restart-during-running']); p.add_argument('--stress',action='store_true'); p.add_argument('--build',type=Path); p.add_argument('--host',default='192.168.10.191'); p.add_argument('--confirm-disconnected',action='store_true'); p.add_argument('--max-drop-bytes',type=int); p.add_argument('--expected-grams',type=int,choices=[0,350],default=None); a=p.parse_args()
     if a.expected_grams is not None and a.mode not in ('smoke','calibration','power-cycle'): p.error('Weight override not supported for mode')
-    if a.mode in ('lifecycle-guards','virtual-hil') and a.build is None: p.error('Lifecycle guards require --build')
+    if a.mode in ('lifecycle-guards','virtual-hil','restart-during-running') and a.build is None: p.error('Lifecycle guards require --build')
     if a.max_drop_bytes is not None and (a.mode!='soak' or a.max_drop_bytes<0): p.error('Invalid soak threshold')
-    if a.mode in ('regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards','virtual-hil') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
+    if a.mode in ('regression','stability','soak','calibration','fault-recovery','power-cycle','lifecycle-guards','virtual-hil','restart-during-running') and not a.confirm_disconnected: p.error('Disconnect motor and confirm with --confirm-disconnected')
     if a.mode in ('fault-recovery','power-cycle') and a.build is None: p.error('Fault recovery requires --build')
     if a.mode=='soak' and (a.max_drop_bytes is None or a.build is None): p.error('Soak requires agreed --max-drop-bytes and --build')
     try:
