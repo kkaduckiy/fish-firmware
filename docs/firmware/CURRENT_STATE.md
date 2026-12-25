@@ -26,3 +26,5 @@ Autotest Stage03 / docs.10: Smoke empty-platform profile; regression unchanged. 
 
 
 Stage06a (Firmware audit, rebased on supplied source): FD-01..12; AT-001/002/003/016 add stale vs timeout, startup failure, ADC rails before filtering, read-only diagnostics and recovery without automatic restart. Existing autotest evidence and statuses retained; no new execution or closure. Next Firmware 06b.
+
+Stage06b: standalone fault classifier, 18 HX host suites PASS (3072 classifier combinations). No driver integration or HIL; all blockers retained. Next 06c. Cumulative docs.11.

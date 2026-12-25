@@ -63,3 +63,5 @@ Stage 07c HIL PASS; AT-006 implemented scenario accepted. AT-007 network baselin
 
 
 Stage06a (Firmware audit, rebased on supplied source): FD-01..12; AT-001/002/003/016 add stale vs timeout, startup failure, ADC rails before filtering, read-only diagnostics and recovery without automatic restart. Existing autotest evidence and statuses retained; no new execution or closure. Next Firmware 06b.
+
+Stage06b Firmware: 18 HX host suites PASS, classifier 3072 combinations; AT-001/002/003/016 remain open, no HIL or status promotion.

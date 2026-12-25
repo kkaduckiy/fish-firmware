@@ -33,3 +33,7 @@
 ## Stage 06a - fault architecture audit
 - [x] F.1 Audit existing fault paths and record FD-01..12
 - [ ] F.2 Implement typed fault contract and qualify thresholds (06b-06f)
+
+## Stage 06b - fault classification
+- [x] F.3 Implement standalone typed classifier and host combination tests
+- [ ] F.4 Integrate runtime evidence and qualify recovery (06c-06f)
