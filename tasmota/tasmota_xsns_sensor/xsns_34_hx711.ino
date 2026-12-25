@@ -413,6 +413,8 @@ bool HxCommand(void) {
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
 #include "tasmota_xsns_sensor/fish_hx_runtime.h"
 static FishHxRuntime HxRuntime;
+#include "tasmota_xsns_sensor/fish_hx_health.h"
+static FishHxHealth HxHealth;
 #include "tasmota_xsns_sensor/fish_hx_snapshot.h"
 static FishHxSnapshot HxSnapshot;
 #include "tasmota_xsns_sensor/fish_hx_stability.h"
@@ -538,6 +540,7 @@ void HxEvery100mSecond(void) {
   if (!HxTryRead(raw)) {
     if (HxRuntime.expired(millis())) {
       ++HxTimeoutCount;
+      HxHealth.runtimeTimeout();
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Runtime timeout; retry in 5s"));
       HxRuntime.begin(millis());
       HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate();
@@ -562,6 +565,7 @@ void HxEvery100mSecond(void) {
     Hx->sample_count = 0;
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
     HxRuntime.window();
+    HxHealth.freshWindow();
 #endif
 #if defined(ESP8266) && defined(USE_FISH_SUPERVISOR)
     static_assert(HX_SAMPLES == 10, "Fish filter requires ten samples");
@@ -860,6 +864,21 @@ bool Xsns34(uint32_t function) {
     const auto reason = FishHxValidation::range(snapshot, HxSignedGrams, uint32_t(Settings->weight_max) * 1000u);
     HxStability.update(reason == FishHxValidation::Ok, snapshot.sequence, HxSignedGrams);
   }
+  if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index && XdrvMailbox.payload == 113) {
+    const auto snapshot = FishGetWeightSnapshot();
+    const auto reason = FishHxValidation::range(snapshot, HxSignedGrams, uint32_t(Settings->weight_max) * 1000u);
+    auto stability = HxStability;
+    stability.update(reason == FishHxValidation::Ok, snapshot.sequence, HxSignedGrams);
+    const bool calibrated = Settings->weight_calibration && Settings->weight_user_tare &&
+      Settings->weight_precision && Settings->weight_precision <= 20 &&
+      !Settings->weight_absconv_a && !Settings->weight_absconv_b;
+    const auto health = HxHealth.get(reason, calibrated, HxFault.blocked(millis()),
+      !Hx && HxInitCount == 0, HxCalibration.active() || (Hx && (Hx->calibrate_step || Hx->tare_flg)), stability.stable());
+    Response_P(PSTR("{\"FishHxHealth\":{\"State\":%u,\"Flags\":%u,\"Available\":%u,\"Valid\":%u,\"Stable\":%u,\"AgeMs\":%u,\"StartupTimeouts\":%u,\"RuntimeTimeouts\":%u}}"),
+      unsigned(health.state), unsigned(health.flags), unsigned(snapshot.available), unsigned(health.valid),
+      unsigned(health.stable), snapshot.ageMs, HxHealth.startupCount, HxTimeoutCount);
+    return true;
+  }
   if (FUNC_COMMAND_SENSOR == function && XSNS_34 == XdrvMailbox.index && XdrvMailbox.payload == 102) {
     const FishWeightSnapshot snapshot = FishGetWeightSnapshot();
     const uint32_t maxGrams = uint32_t(Settings->weight_max) * 1000u;
@@ -1029,8 +1048,9 @@ bool Xsns34(uint32_t function) {
     if (HxStartup.poll(now, !HxFault.blocked(now) && digitalRead(Pin(GPIO_HX711_DAT)) == LOW)) {
       HxInit();
       HxStartup.finish(now, Hx != nullptr);
-      if (Hx) { ++HxInitCount; HxRuntime.begin(millis()); HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate(); }
+      if (Hx) { HxHealth.initialized(); ++HxInitCount; HxRuntime.begin(millis()); HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate(); }
     } else if (was_waiting && !HxStartup.waiting()) {
+      HxHealth.startupTimeout();
       AddLog(LOG_LEVEL_INFO, PSTR("HX7: Startup timeout; retry in 5s"));
     }
     return false;
