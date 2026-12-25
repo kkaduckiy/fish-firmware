@@ -29,3 +29,7 @@
 - [ ] C.3 Target build and normal hardware regression
 - [ ] C.4 Controlled fault injection, recovery and repeated-cycle heap checks
 - [ ] C.5 Full freshness and calibration validity contract (later stages)
+
+## Stage 06a - fault architecture audit
+- [x] F.1 Audit existing fault paths and record FD-01..12
+- [ ] F.2 Implement typed fault contract and qualify thresholds (06b-06f)

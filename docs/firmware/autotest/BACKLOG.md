@@ -259,3 +259,6 @@ AT-006 restart-during-running: implemented, host tests PASS (101), HIL NOT_RUN. 
 
 ### Stage 08a
 Stage 07c HIL PASS; AT-006 implemented scenario accepted. AT-007 network baseline implemented, host 108 PASS, HIL NOT_RUN. AT-012/017 NOT_VERIFIED. AT-005 deferred; all blockers retained. See STAGE08A.md.
+
+
+Stage06a (Firmware audit, rebased on supplied source): FD-01..12; AT-001/002/003/016 add stale vs timeout, startup failure, ADC rails before filtering, read-only diagnostics and recovery without automatic restart. Existing autotest evidence and statuses retained; no new execution or closure. Next Firmware 06b.

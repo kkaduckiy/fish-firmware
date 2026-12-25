@@ -23,3 +23,6 @@ AT-001/002/003/010 IMPLEMENTING. Source archive contains baseline HIL with .env;
 
 
 Autotest Stage03 / docs.10: Smoke empty-platform profile; regression unchanged. Host 25/25 PASS; HIL pending.
+
+
+Stage06a (Firmware audit, rebased on supplied source): FD-01..12; AT-001/002/003/016 add stale vs timeout, startup failure, ADC rails before filtering, read-only diagnostics and recovery without automatic restart. Existing autotest evidence and statuses retained; no new execution or closure. Next Firmware 06b.
