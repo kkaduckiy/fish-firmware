@@ -103,14 +103,18 @@ echo 'PASS synthetic payload byte equality, positive native/legacy capture, QoS0
 echo 'PASS wrong CA/host/password and exact ACL denial for foreign/case/reader/command'
 """
 name = "fwda03-" + uuid.uuid4().hex[:12]
+lifecycle = module.Lifecycle(name, "firmware", root / "firmware" / "test-artifacts" / name,
+                             raw=True, timeout=60, capture_python=True)
+ownership = {**lifecycle.labels, lifecycle.key: name}
 docker = ["docker", "--host", "unix:///var/run/docker.sock"]
-cmd = docker + ["run", "--rm", "-i", "--name", name, "--label", "fish.fwda03=" + name,
+cmd = docker + ["run", "-i", "--name", name,
+                *[part for key, value in ownership.items() for part in ("--label", f"{key}={value}")],
                 "--pull=never", "--network", "none", "--read-only", "--user", "1883:1883",
                 "--tmpfs", "/tmp:mode=1777", "--tmpfs", "/work:mode=1777", "--tmpfs", "/mosquitto/data",
                 "--tmpfs", "/mosquitto/log", "--add-host", "broker:127.0.0.1",
                 "--add-host", "wrongbroker:127.0.0.1", "--entrypoint", "sh",
                 "eclipse-mosquitto:2.0.22", "-s"]
-try:
+with lifecycle:
     result = subprocess.run(cmd, input=script, text=True, capture_output=True, timeout=45)
     if result.returncode:
         # Keep output bounded and never echo process input or credentials.
@@ -120,7 +124,3 @@ try:
         sys.exit("FAIL isolated broker checks. " + message)
     print("run", name, "synthetic", reference["case"], reference["sha256"])
     print(result.stdout.strip())
-finally:
-    owned = subprocess.check_output(docker + ["ps", "-aq", "--filter", "label=fish.fwda03=" + name], text=True).split()
-    if owned:
-        subprocess.run(docker + ["rm", "-f", *owned], check=True, stdout=subprocess.DEVNULL)
