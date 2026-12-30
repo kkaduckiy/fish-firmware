@@ -1,12 +1,24 @@
 # Tasks — Firmware discovery for Enterprise 0.17.0
 
-**Status PROPOSED / NOT_STARTED.** FWD substage gates only; no new firmware version. One approved active FW release, prior FWC/FWAT/AT unchanged. All new software cases NOT_RUN, HIL-only FWD-TC-26/32 BLOCKED. No physical commands/OTA/config admission. After each stage: known baseline patch, report, separate detailed diagram Markdown, separate actual test results, manual steps ≤15 min and exact commands directly in message. Stop for owner confirmation before next stage. See docs/firmware/enterprise-0.17.0.
+**Status IN REVIEW.** FWD substage gates only; no new firmware version. One approved active FW release, prior FWC/FWAT/AT unchanged. Model evidence only in docs/firmware/FWD-01.md, HIL-only FWD-TC-26/32 BLOCKED. No physical commands/OTA/config admission. After each stage: known baseline patch, report, separate detailed diagram Markdown, separate actual test results, manual steps ≤15 min and exact commands directly in message. Stop for owner confirmation before next stage. See docs/firmware/enterprise-0.17.0.
+
+**FWD-01 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** G0 принят с ограничениями, G1 утверждён по варианту A. Проверена только модель на хосте. Долговечное хранилище и сборка платы BLOCKED. Пределы приёмки сохранены.
+
+**FWD-02 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Пройдены проверки синтетической схемы и профилей на хосте. Реальный сериализатор и сборка BLOCKED.
+
+**FWD-03 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Пройдена хост-модель жизненного цикла. Реальный издатель Native и FWD-AC-06/07 открыты.
+
+**FWD-04 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Хост-регрессия безопасности подтверждена. Реальная интеграция, ресурсы платы, FWD-AC-08/09 остаются открытыми.
+
+**FWD-05 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Пройдены хост-проверки совместимости и реальная регрессия Legacy на изолированном брокере. Native, hardware и FWD-AC-10/11 открыты.
+
+**FWD-06 · REVIEW.** Регрессия модели и сводная передача доказательств. Реальная сборка, плата и аппаратный допуск остаются открытыми.
 
 ## 0. FWD-00 — Audit and OpenSpec (FWD-R01; TC-01/02)
-- [ ] 0.1 Audit actual AGENTS/workflow/Git/version/Tasmota/PlatformIO/active release and current FWC implementation/dependency, HW/DEF/CFG/NET, AT tests, previous stage evidence.
-- [ ] 0.2 Verify Enterprise 0.17 handoff and 0.16 invariant; actual transport/FullTopic/approved schema/source binding, stable ID or storage, boot/session/clock, role/capability and persistence, actual limits and resource budgets. No assumption native contract implemented.
-- [ ] 0.3 ADR: actual independent release placement, reuse/merge with actual active deltas, exact fields/version/routes/identity reset and recovery semantics/feature gating, secure source proof and fixture plan. Document missing dependency as BLOCKED, no runtime. Additive OpenSpec and trace matrices, preserve earlier statuses.
-- [ ] 0.4 Strict CLI and actual repo validation, docs-only patch/report/manual check and commands. Stop for acceptance; runtime after active stage authorization.
+- [x] 0.1 Audit actual AGENTS/workflow/Git/version/Tasmota/PlatformIO/active release and current FWC implementation/dependency, HW/DEF/CFG/NET, AT tests, previous stage evidence.
+- [x] 0.2 Verify Enterprise 0.17 handoff and 0.16 invariant; actual transport/FullTopic/approved schema/source binding, stable ID or storage, boot/session/clock, role/capability and persistence, actual limits and resource budgets. No assumption native contract implemented.
+- [x] 0.3 ADR: actual independent release placement, reuse/merge with actual active deltas, exact fields/version/routes/identity reset and recovery semantics/feature gating, secure source proof and fixture plan. Document missing dependency as BLOCKED, no runtime. Additive OpenSpec and trace matrices, preserve earlier statuses.
+- [x] 0.4 Strict CLI and actual repo validation, docs-only patch/report/manual check and commands. Stop for acceptance; runtime after active stage authorization.
 
 ## 1. FWD-01 — Stable device ID and durable identity (FWD-R02/03; TC-03…08)
 - [ ] 1.1 Reuse approved persistent opaque ID; if absent agreed one-time provisioning/migration, generation and factory reset/replacement review, no new trusted ID for corrupt state. Stable per reboot/reconnect/IP/normal OTA and compatible rollback.

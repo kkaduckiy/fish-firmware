@@ -1,16 +1,28 @@
 # Tasks — FWDA-00…06
 
-Все задачи открыты. В каждом этапе — сверка актуального AGENTS, real Git, approved FWD dependencies; сохранение status/evidence/HW. Не начинать следующий без подтверждения. Код тестов не изменяет runtime; при дефекте передать производственной команде. Никакого HIL из данного задания.
+В каждом этапе — сверка актуального AGENTS, real Git, approved FWD dependencies; сохранение status/evidence/HW. Не начинать следующий без подтверждения. Код тестов не изменяет runtime; при дефекте передать производственной команде. Никакого HIL из данного задания.
+
+**FWDA-01 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** G0 принят с ограничениями, G1 утверждён по варианту A. Выполнены L0, проверки безопасности runner. Доказательства реального сериализатора и сборки L1/L2 BLOCKED. Пределы приёмки сохранены.
+
+**FWDA-02 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Пройдены проверки сбоев модели. Реальный модуль, L1/L2 и физические сценарии BLOCKED.
+
+**FWDA-03 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Пройдены хост-проверки и синтетический прогон на TLS Mosquitto. Реальный Native и L4 остаются BLOCKED.
+
+**FWDA-04 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Пройдены 27 программ C++ с UBSan и короткая проверка модели. Фактическая целевая сборка, полный soak и HIL остаются открытыми.
+
+**FWDA-05 · ПРИНЯТ С ОГРАНИЧЕНИЯМИ.** Legacy с синтетическим источником и фактическим Enterprise. Native, полный E16 стек, нагрузка и HIL открыты.
+
+**FWDA-06 · REVIEW.** Итоговая матрица и программная регрессия, аппаратные L5 и незапущенные уровни сохранены.
 
 ## 0. FWDA-00 — Аудит и привязка тестового процесса
-- [ ] Зафиксировать actual FW/Enterprise HEAD, активный FWD/FWC/FWAT, test registry, storage/schema/topic/profile, доступность реальных модулей и точных toolchains.
-- [ ] Проверить manifest, previous sources, 32 FWD, 22 CMP, 11 AC, AT-001…022 и newer; current Git authoritative. Сверить все блокеры, не заменять snapshots.
-- [ ] Внести additive FWDA change в фактический OpenSpec; FWD delta не изменять/не дублировать. Strict validation; test strategy and risk gaps.
-- [ ] Согласовать scope, exact fixtures/proof, evidence levels, prerequisites и маршрут дефектов. No runtime edits; FWD-TC-01/02.
-- [ ] Патч, отчёт, описание с диаграммами, тестовые результаты, manual ≤15 min, команды; остановиться.
+- [x] Зафиксировать actual FW/Enterprise HEAD, активный FWD/FWC/FWAT, test registry, storage/schema/topic/profile, доступность реальных модулей и точных toolchains.
+- [x] Проверить manifest, previous sources, 32 FWD, 22 CMP, 11 AC, AT-001…022 и newer; current Git authoritative. Сверить все блокеры, не заменять snapshots.
+- [x] Внести additive FWDA change в фактический OpenSpec; FWD delta не изменять/не дублировать. Strict validation; test strategy and risk gaps.
+- [x] Согласовать scope, exact fixtures/proof, evidence levels, prerequisites и маршрут дефектов. No runtime edits; FWD-TC-01/02.
+- [x] Патч, отчёт, описание с диаграммами, тестовые результаты, manual ≤15 min, команды; остановиться.
 
 ## 1. FWDA-01 — Runner, schema, profiles, fixtures
-- [ ] Реализовать preflight/dry-run safety boundary, positive control, source provenance and HIL default-deny; test runner failure gates from first stage.
+- [x] Реализовать preflight/dry-run safety boundary, positive control, source provenance and HIL default-deny; test runner failure gates from first stage.
 - [ ] Shared golden/negative fixture manifest and real serializer/schema compatibility; malformed/fuzz, privacy canaries, size, unknown types.
 - [ ] TTGO POWER1/POWER2 and HX711 quality, Sonoff confirmed logical count/unknown profiles; L0/L1/L2 TC09…13, L4 later / L5 blocked.
 - [ ] Build only actual approved env, no flash. Test evidence separate; apply actual available dependencies only.
