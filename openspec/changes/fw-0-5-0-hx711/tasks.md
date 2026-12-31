@@ -37,3 +37,7 @@
 ## Stage 06b - fault classification
 - [x] F.3 Implement standalone typed classifier and host combination tests
 - [ ] F.4 Integrate runtime evidence and qualify recovery (06c-06f)
+
+## Stage 06c — Sensor Disconnect & Stale Detection
+- [x] F.5 Integrate Sensor34 113 and verify the main bench scenario plus software-induced startup timeout against the identified ESP8266 image. [PASS and primary evidence](../../../docs/firmware/stage06c/SENSOR34_113_RESULT.md).
+- [ ] F.6 Verify Stale on target with a controlled partial-sample fixture (NOT_VERIFIED).

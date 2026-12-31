@@ -65,3 +65,7 @@ Stage 07c HIL PASS; AT-006 implemented scenario accepted. AT-007 network baselin
 Stage06a (Firmware audit, rebased on supplied source): FD-01..12; AT-001/002/003/016 add stale vs timeout, startup failure, ADC rails before filtering, read-only diagnostics and recovery without automatic restart. Existing autotest evidence and statuses retained; no new execution or closure. Next Firmware 06b.
 
 Stage06b Firmware: 18 HX host suites PASS, classifier 3072 combinations; AT-001/002/003/016 remain open, no HIL or status promotion.
+
+### Firmware Stage 06c — стендовый PASS 2026-12-31
+
+Образ Fish ESP8266 из `d0abdc9fd` прошёл основной сценарий Sensor34 113 и программно вызванный StartupTimeout. RuntimeTimeout наблюдался через 3,15 с от инъекции, первый стабильный Ready — через 7,11 с после её снятия. Stale на цели остаётся NOT_VERIFIED. Результат даёт частичное покрытие AT-001/002/003/016. [Сборка](../stage06c/BUILD.md) · [Отчёт и первичные ответы](../stage06c/SENSOR34_113_RESULT.md).

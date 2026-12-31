@@ -1,6 +1,6 @@
 # FW 0.5.0 — Stage 06c — Sensor Disconnect & Stale Detection
 
-Статус: реализация и 19 HX711 Host suites PASS; ESP8266/HIL/OpenSpec pending.
+Статус 2026-12-31: Host PASS, OpenSpec strict PASS, ESP8266 Build PASS, основной сценарий Sensor34 113 и программно вызванный startup timeout на стенде PASS. Stale на устройстве остаётся NOT_VERIFIED. [Сборка](../../../docs/firmware/stage06c/BUILD.md) · [Результаты и журнал](../../../docs/firmware/stage06c/SENSOR34_113_RESULT.md).
 
 ## Архитектура
 
@@ -22,4 +22,4 @@ FishHxHealth хранит счетчик startup timeout и два активн�
 3. Sensor34 92; подождать 15 секунд; Backlog Sensor34 113; Sensor34 102; Sensor34 90; FishMemory; FishSafetyStatus; Power1; Power2. Ожидается восстановление Ready, Flags 0, счетчик runtime увеличен, POWER1 OFF, POWER2 ON.
 4. Если Ready не достигнут, сохранить журнал, не повторять длительные испытания.
 
-AT-001/002/003/016: HIL pending; автоматизировать stale, повторные чтения, таймауты и восстановление. Все аппаратные блокеры сохраняются. Патч не изменяет общие документы из-за расхождения контекста параллельной ветки; накопительный архив основан на docs.11, не заменяет более новые документы Git. Target build и OpenSpec не запускались.
+AT-001/002/003/016 получают частичное стендовое evidence 06c. Проверки Stale, расширенная регрессия и аппаратная квалификация остаются открыты. HW-07 / FISH-FW-DEF-001 остаётся OPEN P0.

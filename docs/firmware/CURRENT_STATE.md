@@ -1,4 +1,8 @@
-# Current state — v0.5.0-docs.9
+# Current state — Fish FW 0.5.0
+
+**2026-12-31. Последний принятый подэтап — FW 06c**, основной стендовый сценарий и StartupTimeout PASS. Целевая проверка Stale остаётся NOT_VERIFIED. HW-07 / FISH-FW-DEF-001 остаётся OPEN P0. [Результаты 06c](stage06c/SENSOR34_113_RESULT.md).
+
+## История
 2026-12-24. TTGO T12 ESP8266 v1.4, Tasmota 16.1.0, env fish-esp8266-ttgo-t12. Fish Enterprise 0.14.0. GPIO1 SCK, GPIO3 DAT, GPIO2 Relay_i1 (LED only), GPIO4 SCL, GPIO5 SDA, GPIO13 STOP, POWER2 OLED. Ref350 Cal400 Max20000 Tare−211; 350 г эталон. Не менять калибровку без необходимости.
 
 0.3.0/0.4.0 diagnostic baselines; production NO-GO. 0.5.0 Stage01–03c функциональные проверки пройдены; 03d D отложен; 04a–c функционально приняты; 04d FAIL 84/100; fix01 host PASS по имеющемуся отчёту, hardware не подтверждён. Stage04e документационный. Следующий Stage05 Calibration после короткой проверки fix01; полная регрессия AT-001/002 остаётся открытой. Не архивировать незакрытый OpenSpec.
