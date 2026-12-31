@@ -427,7 +427,11 @@ static FishHxCalibrationSession::Sample HxRawSample() {
   return HxRaw.get(millis(), Hx && !Hx->calibrate_step && !Hx->tare_flg && !HxFault.blocked(millis()));
 }
 static int32_t HxSignedGrams = 0;
-void FishHxInvalidateSnapshot(void) { HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate(); Hx->sample_count = 0; }
+void FishHxInvalidateSnapshot(void) {
+  HxSnapshot.invalidate(); HxStability.reset(); HxRaw.invalidate();
+  Hx->sample_count = 0;
+  HxHealth.discardWindow();
+}
 FishWeightSnapshot FishGetWeightSnapshot(void) {
   const bool eligible = Hx && HxRuntime.fresh() && !Hx->calibrate_step && !Hx->tare_flg &&
     Settings->weight_calibration && Settings->weight_user_tare &&
@@ -551,6 +555,7 @@ void HxEvery100mSecond(void) {
     return;
   }
   HxRuntime.sample(millis());
+  HxHealth.observeRaw(raw);
 #else
   long raw = HxRead();
   if (-1 == raw) { return; }

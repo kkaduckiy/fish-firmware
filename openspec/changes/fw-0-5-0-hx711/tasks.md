@@ -41,3 +41,8 @@
 ## Stage 06c — Sensor Disconnect & Stale Detection
 - [x] F.5 Integrate Sensor34 113 and verify the main bench scenario plus software-induced startup timeout against the identified ESP8266 image. [PASS and primary evidence](../../../docs/firmware/stage06c/SENSOR34_113_RESULT.md).
 - [ ] F.6 Verify Stale on target with a controlled partial-sample fixture (NOT_VERIFIED).
+
+## Stage 06d — Saturation & Range
+- [x] F.7 Observe both signed ADC rails before filtering and combine with configured range in Sensor34 113; preserve legacy reason codes.
+- [x] F.8 Run host boundary/window regressions and build the ESP8266 profile. [PASS and build SHA-256](stage06d-saturation-range.md).
+- [ ] F.9 Verify rail and range behavior on a qualified target fixture.
